@@ -1,0 +1,24 @@
+{
+  "name": "Cookie & Gedroogde Cookie: Het Mysterie van Frijftie",
+  "short_name": "Frijftie Mysterie",
+  "description": "Een warm Professor Layton-achtig puzzelavontuur met Cookie, Gedroogde Cookie en Seipher.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#2b1d14",
+  "theme_color": "#2b1d14",
+  "icons": [
+    {
+      "src": "./assets/characters/frijftie.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/characters/cookie.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
