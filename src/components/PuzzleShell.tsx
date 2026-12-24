@@ -76,7 +76,7 @@ export function PuzzleShell({ puzzleId, renderPuzzle }: PuzzleShellProps) {
 
   return (
     <main className="puzzle-shell" data-testid={`puzzle-shell-${puzzleId}`}>
-      <div className="puzzle-card">
+      <div className="puzzle-card layton-blueprint">
         <div className="puzzle-header">
           <div>
             <h2 className="puzzle-title">

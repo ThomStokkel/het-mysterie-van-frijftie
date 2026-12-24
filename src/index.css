@@ -1185,3 +1185,424 @@ button:disabled {
     font-size: 0.72rem;
   }
 }
+
+/* ========================================================================== */
+/* Professor Layton "New World of Steam" Visual Redesign Additions            */
+/* ========================================================================== */
+
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 65px rgba(38, 25, 19, 0.34);
+  background: radial-gradient(circle at 50% 42%, transparent 56%, rgba(38, 25, 19, 0.2) 100%);
+}
+
+/* Poster-style Title Screen */
+.layton-poster {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  background: #2b1d14;
+}
+
+.poster-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.poster-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 22, 18, 0.42) 0%,
+    rgba(246, 234, 209, 0.14) 36%,
+    rgba(30, 19, 13, 0.62) 100%
+  );
+}
+
+.poster-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 960px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.poster-crest {
+  display: inline-block;
+  padding: 5px 18px;
+  border-radius: 999px;
+  background: rgba(38, 25, 19, 0.88);
+  color: #f3cf76;
+  border: 2px solid #d4a13b;
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.poster-title {
+  margin: 10px 0 4px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2.1rem, 4.9vw, 3.6rem);
+  font-weight: 800;
+  color: #fdf2d4;
+  line-height: 1.04;
+  text-shadow:
+    0 3px 0 #261913,
+    0 6px 20px rgba(18, 10, 5, 0.72);
+}
+
+.poster-title span {
+  color: #f2c04b;
+}
+
+.poster-subtitle {
+  margin: 0 0 10px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  color: #ffe8a3;
+  text-shadow: 0 2px 10px rgba(18, 10, 5, 0.85);
+}
+
+.poster-ensemble {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 6px;
+}
+
+.ensemble-figure {
+  position: relative;
+  z-index: 2;
+  margin: 0 -16px;
+  filter: drop-shadow(0 8px 14px rgba(24, 14, 6, 0.55));
+}
+
+.fig-center-left,
+.fig-center-right {
+  z-index: 3;
+}
+
+.fig-right {
+  animation: gentle-float 3.4s ease-in-out infinite;
+}
+
+.poster-steam-bar {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -2px;
+  width: 116%;
+  height: 96px;
+  z-index: 4;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.poster-labels {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.poster-labels span {
+  background: rgba(38, 25, 19, 0.88);
+  color: #f6e7c6;
+  border: 2px solid #c99636;
+  border-radius: 999px;
+  padding: 3px 13px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.poster-save-note {
+  margin-top: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(38, 25, 19, 0.78);
+  color: #f3e2be;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Engraved Brass Hotspot Medallions (No OS Emojis!) */
+.hotspot-bubble {
+  color: #261913;
+  background: radial-gradient(circle at 32% 28%, #fdf2d4 0%, #e4c175 68%, #b88530 100%);
+  border: 3.5px solid #261913;
+  box-shadow: 0 0 0 3px #d4a13b, 0 8px 18px rgba(18, 10, 5, 0.52);
+}
+
+.hotspot-accent-teal .hotspot-bubble {
+  color: #163d3b;
+  background: radial-gradient(circle at 32% 28%, #e4f7f5 0%, #86bdb9 72%, #3d7d78 100%);
+  box-shadow: 0 0 0 3px #d4a13b, 0 8px 18px rgba(18, 10, 5, 0.52);
+}
+
+.hotspot-accent-rose .hotspot-bubble {
+  color: #4f1512;
+  background: radial-gradient(circle at 32% 28%, #fceae8 0%, #e09993 72%, #a1453e 100%);
+  box-shadow: 0 0 0 3px #d4a13b, 0 8px 18px rgba(18, 10, 5, 0.52);
+}
+
+.hotspot-accent-brown .hotspot-bubble {
+  color: #2f1a0d;
+  background: radial-gradient(circle at 32% 28%, #f4e2ce 0%, #cc9d72 72%, #8c5a32 100%);
+  box-shadow: 0 0 0 3px #d4a13b, 0 8px 18px rgba(18, 10, 5, 0.52);
+}
+
+.hotspot-solved .hotspot-bubble {
+  color: #164726;
+  background: radial-gradient(circle at 32% 28%, #e9fae9 0%, #8ed19d 72%, #368049 100%);
+  box-shadow: 0 0 0 3px #e6c675, 0 8px 18px rgba(18, 10, 5, 0.5);
+}
+
+.hotspot-lock-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2b1d14;
+  color: #f4cb66;
+  border: 2px solid #d4a13b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hotspot-label {
+  font-family: 'Fraunces', Georgia, serif;
+  background: rgba(38, 25, 19, 0.94);
+  color: #f8e8c2;
+  border: 2px solid #d4a13b;
+  letter-spacing: 0.01em;
+}
+
+.hidden-coin-btn {
+  color: rgba(255, 232, 128, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.explorer-status-line {
+  background: rgba(38, 25, 19, 0.72);
+  border: 2px solid rgba(212, 161, 59, 0.55);
+  border-radius: 14px;
+  padding: 7px 14px;
+  color: #f5e5c6;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-right: 128px;
+}
+
+/* Visual-Novel Dialogue Stage with large Layton character busts! */
+.layton-vn-stage {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  padding-top: 142px;
+  cursor: pointer;
+}
+
+.layton-vn-bust {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  filter: drop-shadow(0 6px 14px rgba(18, 10, 5, 0.55));
+  pointer-events: none;
+}
+
+.layton-vn-bust.is-left {
+  left: 22px;
+}
+
+.layton-vn-bust.is-right {
+  right: 22px;
+}
+
+.layton-vn-box {
+  position: relative;
+  z-index: 3;
+  display: block;
+  padding: 20px 26px 16px;
+  border: 4px solid #261913;
+  outline: 3px solid #d4a13b;
+  background: linear-gradient(180deg, #fbf3df 0%, #ebd6ad 100%);
+}
+
+.layton-vn-box .dialogue-speaker {
+  position: absolute;
+  top: -18px;
+  left: 24px;
+  border: 2px solid #d4a13b;
+  background: #2b1d14;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.96rem;
+  padding: 4px 16px;
+}
+
+.layton-vn-box.is-right .dialogue-speaker {
+  left: auto;
+  right: 24px;
+}
+
+.dialogue-next-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #2b1d14;
+  color: #f4cb66;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+/* Antique Pocket-Watch Flip Medallion */
+.pocket-watch-crown {
+  width: 24px;
+  height: 12px;
+  margin-bottom: -10px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #f2cf78, #9c6c1c);
+  border: 3px solid #261913;
+  position: relative;
+  z-index: 1;
+}
+
+.flip-medallion-dock.inline .pocket-watch-crown {
+  width: 18px;
+  height: 9px;
+  margin-bottom: -8px;
+}
+
+/* Layton Blueprint Puzzle Card */
+.layton-blueprint {
+  background:
+    linear-gradient(rgba(130, 92, 42, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130, 92, 42, 0.08) 1px, transparent 1px),
+    linear-gradient(165deg, #fbf2de 0%, #ead6af 100%);
+  background-size: 26px 26px, 26px 26px, 100% 100%;
+  border: 4px solid #261913;
+  outline: 3px solid #d4a13b;
+}
+
+/* Shop styling helpers */
+.brass-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f2cf78, #c48828);
+  border: 3px solid #261913;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #261913;
+}
+
+.shop-item-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #f5e6c8;
+  border: 2.5px solid #a87b35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+/* Real Plushie Polaroid Gallery inside Notebook */
+.polaroid-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.polaroid-card {
+  margin: 0;
+  background: #fffaf0;
+  border: 2px solid #b59460;
+  border-radius: 8px;
+  padding: 10px 10px 14px;
+  box-shadow: 0 8px 18px rgba(38, 25, 19, 0.22);
+  text-align: center;
+  transform: rotate(-1deg);
+}
+
+.polaroid-card:nth-child(2) {
+  transform: rotate(1.2deg);
+}
+
+.polaroid-card:nth-child(3) {
+  transform: rotate(-0.6deg);
+}
+
+.polaroid-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid #c9b086;
+}
+
+.polaroid-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-caption {
+  margin-top: 8px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  color: #3d281a;
+  font-size: 0.94rem;
+}
+
+@media (max-width: 768px) {
+  .ensemble-figure {
+    margin: 0 -22px;
+    transform: scale(0.72);
+    transform-origin: bottom center;
+  }
+  .explorer-status-line {
+    margin-right: 94px;
+    font-size: 0.8rem;
+  }
+  .layton-vn-stage {
+    padding-top: 120px;
+  }
+  .layton-vn-bust .character-bust {
+    transform: scale(0.8);
+    transform-origin: bottom center;
+  }
+}

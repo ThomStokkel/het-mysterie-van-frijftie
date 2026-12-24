@@ -38,6 +38,7 @@ export function DialogueBox() {
 
   const isFullyRevealed = visibleChars >= currentLine.text.length;
   const isLastLine = lineIndex >= script.lines.length - 1;
+  const isRight = currentLine.side === 'right';
 
   const handleAdvance = () => {
     soundEngine.unlockAndStartMusic();
@@ -78,16 +79,18 @@ export function DialogueBox() {
 
   return (
     <div className="dialogue-backdrop" role="dialog" aria-modal="true" data-testid="dialogue-box">
-      <div
-        className={`dialogue-box ${currentLine.side === 'right' ? 'side-right' : ''}`}
-        onClick={handleAdvance}
-      >
-        <CharacterPortrait
-          character={currentLine.speaker}
-          size={94}
-          showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
-        />
-        <div className="dialogue-content">
+      <div className="layton-vn-stage" onClick={handleAdvance}>
+        {/* Large visual-novel character bust standing ABOVE the parchment text box! */}
+        <div className={`layton-vn-bust ${isRight ? 'is-right' : 'is-left'}`}>
+          <CharacterPortrait
+            character={currentLine.speaker}
+            size={170}
+            variant="bust"
+            showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
+          />
+        </div>
+
+        <div className={`dialogue-box layton-vn-box ${isRight ? 'is-right' : 'is-left'}`}>
           <div className="dialogue-speaker">{currentLine.speakerName}</div>
           <p className="dialogue-text">
             {currentLine.text.slice(0, visibleChars)}
@@ -96,7 +99,7 @@ export function DialogueBox() {
             <span>
               {lineIndex + 1} / {script.lines.length}
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <span className="dialogue-next-pill">
               {isLastLine ? 'Verder' : 'Volgende'} <ChevronRight size={16} />
             </span>
           </div>

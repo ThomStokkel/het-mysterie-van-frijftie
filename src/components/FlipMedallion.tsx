@@ -20,6 +20,7 @@ export function FlipMedallion({ inline = false }: FlipMedallionProps) {
 
   return (
     <div className={`flip-medallion-dock ${inline ? 'inline' : ''}`}>
+      <div className="pocket-watch-crown" aria-hidden="true" />
       <button
         type="button"
         className="flip-medallion-btn"
@@ -33,7 +34,7 @@ export function FlipMedallion({ inline = false }: FlipMedallionProps) {
             <CharacterPortrait
               character="cookie"
               size={inline ? 76 : 94}
-              frameColor="#d89b43"
+              frameColor="#c99232"
               showDetectiveOutfit={hasHat}
             />
           </div>
@@ -41,14 +42,14 @@ export function FlipMedallion({ inline = false }: FlipMedallionProps) {
             <CharacterPortrait
               character="gedroogde_cookie"
               size={inline ? 76 : 94}
-              frameColor="#9d4c26"
+              frameColor="#8f3f1d"
               showDetectiveOutfit={hasHat}
             />
           </div>
         </div>
       </button>
       <div className="flip-tag" data-testid="active-form-label">
-        {isLion ? '🦁 Gedroogde Cookie' : '🐻 Cookie'}
+        {isLion ? 'Gedroogde Cookie' : 'Cookie'}
       </div>
       {!inline && (
         <div className="flip-hint-key">

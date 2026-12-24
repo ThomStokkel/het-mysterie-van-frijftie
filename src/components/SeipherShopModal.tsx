@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Check, Coins, X } from 'lucide-react';
+import { Check, Coins, Store, X } from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { SHOP_ITEMS } from '../data/shopItems';
-import { HINT_COOKIE_COST } from '../state/gameReducer';
+import { HINT_COOKIE_COST } from '../data/constants';
 import { UpgradeId } from '../types/game';
 import { CharacterPortrait } from './CharacterArt';
 import { soundEngine } from '../audio/soundEngine';
@@ -22,7 +22,7 @@ export function SeipherShopModal() {
     if (state.coins < cost) {
       soundEngine.playWrong();
       setSeipherReply(
-        `Je mist nog ${cost - state.coins} gouden muntjes! Zoek extra munten in de kamers of los nog een puzzel op.`
+        `Je mist nog ${cost - state.coins} gouden munten! Zoek extra munten in de kamers of los nog een puzzel op.`
       );
       return;
     }
@@ -37,16 +37,21 @@ export function SeipherShopModal() {
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" data-testid="shop-modal">
-      <div className="modal-panel">
+      <div className="modal-panel layton-shop-panel">
         <div className="modal-header">
-          <div>
-            <h2 className="modal-title">🏪 Seiphers Winkel</h2>
-            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#6b472d' }}>
-              Handige upgrades &amp; koekjes voor Cookie en Gedroogde Cookie
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="brass-header-icon">
+              <Store size={22} />
+            </span>
+            <div>
+              <h2 className="modal-title">Seiphers Winkel</h2>
+              <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#6b472d' }}>
+                Handige upgrades &amp; koekjes voor Cookie en Gedroogde Cookie
+              </div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="hud-pill" style={{ background: '#3b2618' }}>
+            <div className="hud-pill" style={{ background: '#332216' }}>
               <Coins size={16} color="#f5ca52" />
               <span>{state.coins}</span>
             </div>
@@ -57,12 +62,14 @@ export function SeipherShopModal() {
         </div>
 
         <div className="shop-hero">
-          <CharacterPortrait character="seipher" size={84} frameColor="#f2c44c" />
+          <CharacterPortrait character="seipher" size={112} variant="bust" />
           <div>
-            <div style={{ fontWeight: 800, color: '#f6d479', marginBottom: 4 }}>
-              Seipher (eigenaar &amp; hulpje)
+            <div style={{ fontWeight: 800, color: '#f6d479', marginBottom: 4, fontSize: '0.95rem' }}>
+              Seipher — Eigenaar &amp; Speurneushulpje
             </div>
-            <p style={{ margin: 0, fontWeight: 700, lineHeight: 1.45 }}>{seipherReply}</p>
+            <p style={{ margin: 0, fontWeight: 700, lineHeight: 1.45, fontSize: '1.02rem' }}>
+              “{seipherReply}”
+            </p>
           </div>
         </div>
 
@@ -96,15 +103,17 @@ export function SeipherShopModal() {
                     }`}
                   >
                     {item.forWhom === 'cookie'
-                      ? '🐻 Voor Cookie'
+                      ? 'Voor Cookie'
                       : item.forWhom === 'gedroogde_cookie'
-                        ? '🦁 Voor Gedroogde Cookie'
-                        : '✨ Voor allebei'}
+                        ? 'Voor Gedroogde Cookie'
+                        : 'Voor allebei'}
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                    <span style={{ fontSize: '1.6rem' }}>{item.icon}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+                    <span className="shop-item-badge">{item.icon}</span>
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: '1.02rem' }}>{item.name}</div>
+                      <div style={{ fontWeight: 800, fontSize: '1.02rem', fontFamily: 'Fraunces, Georgia, serif' }}>
+                        {item.name}
+                      </div>
                       {!item.isConsumable && maxLevel > 1 && (
                         <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#7b552a' }}>
                           Niveau {level} / {maxLevel}
@@ -129,7 +138,7 @@ export function SeipherShopModal() {
                         color: '#9c3428',
                       }}
                     >
-                      ⭐ {item.requiredHint}
+                      Belangrijk: {item.requiredHint}
                     </div>
                   )}
                 </div>
@@ -142,9 +151,7 @@ export function SeipherShopModal() {
                   <button
                     type="button"
                     data-testid={`buy-${item.id}`}
-                    className={
-                      state.coins >= nextCost ? 'btn-primary' : 'btn-secondary'
-                    }
+                    className={state.coins >= nextCost ? 'btn-primary' : 'btn-secondary'}
                     style={{ width: '100%', padding: '9px 14px' }}
                     onClick={() => handleBuy(item.id, nextCost, item.seipherComment)}
                   >

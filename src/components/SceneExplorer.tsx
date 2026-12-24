@@ -1,5 +1,17 @@
 import { useState } from 'react';
-import { Check, Coins, Compass, Lock } from 'lucide-react';
+import {
+  Check,
+  Coins,
+  Compass,
+  Footprints,
+  KeyRound,
+  Lock,
+  MessageCircle,
+  Puzzle,
+  Search,
+  Sparkles,
+  Store,
+} from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { canUnlockTowerDoor } from '../state/gameReducer';
 import { SCENES } from '../data/scenes';
@@ -16,7 +28,7 @@ interface FloatingPop {
 
 function getGoalText(state: ReturnType<typeof useGame>['state']): string {
   if (state.finaleCompleted) {
-    return '🎉 Frijftie is weer terug! Speel gerust nog puzzels opnieuw of zoek alle 25 gouden munten.';
+    return 'Frijftie is weer terug! Speel gerust puzzels opnieuw of zoek alle 25 gouden munten.';
   }
   if (!state.solvedPuzzles.includes('P01')) {
     return 'Doel: Onderzoek de Oude Fontein op het Plein als Cookie (de beer).';
@@ -34,12 +46,23 @@ function getGoalText(state: ReturnType<typeof useGame>['state']): string {
     if (canUnlockTowerDoor(state)) {
       return 'Doel: Tik in het Museum op de Geheime Torendeur om met Mega-Brul & Lantaarn binnen te komen!';
     }
-    return 'Doel: Los Puzzel 9 & 10 op in het Museum en koop Mega-Brul + Manen-Lantaarn in Seiphers Winkel!';
+    return 'Doel: Los Puzzel 9 & 10 op in het Museum en koop Mega-Brul + Manen-Lantaarn bij Seipher!';
   }
   if (!state.solvedPuzzles.includes('P11')) {
     return 'Doel: Herstel de Tandwielen van de Tijd links in de Klokkentoren!';
   }
   return 'Doel: Red Frijftie uit het uurwerk rechts in de Klokkentoren!';
+}
+
+function HotspotIcon({ hs, isSolved }: { hs: SceneHotspot; isSolved: boolean }) {
+  if (isSolved) return <Check size={24} strokeWidth={3} />;
+  if (hs.id === 'hs_toren_frijftie') return <Sparkles size={23} />;
+  if (hs.kind === 'shop') return <Store size={22} />;
+  if (hs.kind === 'dialogue') return <MessageCircle size={22} />;
+  if (hs.kind === 'door') {
+    return hs.targetScene === 'klokkentoren' ? <KeyRound size={22} /> : <Footprints size={22} />;
+  }
+  return hs.cookieGlow ? <Search size={22} /> : <Puzzle size={22} />;
 }
 
 export function SceneExplorer() {
@@ -94,7 +117,6 @@ export function SceneExplorer() {
     }
 
     if (hs.kind === 'door' && hs.targetScene) {
-      // Special secret tower door in Museum requires P09 + P10 + Mega-Brul + Manen-Lantaarn
       if (hs.targetScene === 'klokkentoren' && !state.unlockedScenes.includes('klokkentoren')) {
         if (canUnlockTowerDoor(state)) {
           soundEngine.playRoar();
@@ -143,7 +165,7 @@ export function SceneExplorer() {
     <main className="explorer-wrapper">
       <div className="goal-strip">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Compass size={20} color="#8c5419" />
+          <Compass size={20} color="#7d4a16" />
           <span>{getGoalText(state)}</span>
         </div>
         <div
@@ -156,8 +178,8 @@ export function SceneExplorer() {
             gap: 5,
           }}
         >
-          <Coins size={15} color="#c78e1b" />
-          {foundCount}/{scene.hiddenCoins.length} verstopt
+          <Coins size={15} color="#b88014" />
+          {foundCount}/{scene.hiddenCoins.length} munten hier
         </div>
       </div>
 
@@ -185,7 +207,7 @@ export function SceneExplorer() {
               title="Glinstert daar iets?"
               onClick={() => handleCollectCoin(coin.id, coin.x, coin.y)}
             >
-              🪙
+              <Coins size={16} />
             </button>
           );
         })}
@@ -197,11 +219,11 @@ export function SceneExplorer() {
             className="floating-coin-pop"
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
           >
-            +5 🪙
+            +5 munten!
           </div>
         ))}
 
-        {/* Scene Hotspots */}
+        {/* Authentic Engraved Brass Layton Investigation Hotspots */}
         {scene.hotspots.map((hs) => {
           if (
             hs.condition?.hideWhenPuzzleSolved &&
@@ -237,45 +259,10 @@ export function SceneExplorer() {
               onClick={() => handleHotspotClick(hs)}
             >
               <span className="hotspot-bubble">
-                <span>{hs.icon}</span>
-                {isSolved && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      right: -4,
-                      bottom: -4,
-                      width: 22,
-                      height: 22,
-                      borderRadius: '50%',
-                      background: '#2f7d4d',
-                      color: '#fff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '2px solid #fff',
-                    }}
-                  >
-                    <Check size={13} strokeWidth={3} />
-                  </span>
-                )}
+                <HotspotIcon hs={hs} isSolved={isSolved} />
                 {isLockedDoor && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      right: -4,
-                      bottom: -4,
-                      width: 22,
-                      height: 22,
-                      borderRadius: '50%',
-                      background: '#5a3a22',
-                      color: '#ffe18c',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '2px solid #fff',
-                    }}
-                  >
-                    <Lock size={12} />
+                  <span className="hotspot-lock-badge">
+                    <Lock size={11} />
                   </span>
                 )}
               </span>
@@ -285,23 +272,11 @@ export function SceneExplorer() {
         })}
       </section>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 10,
-          color: '#f2e0be',
-          fontSize: '0.88rem',
-          fontWeight: 700,
-          paddingRight: 120,
-        }}
-      >
+      <div className="explorer-status-line">
         <span>
           {state.form === 'cookie'
-            ? '🐻 Cookie is actief: speurneus ziet gloeiende geursporen & verlegen knuffels durven te praten.'
-            : '🦁 Gedroogde Cookie is actief: dappere brul & spierballen om zware kisten en takken te verplaatsen.'}
+            ? 'Cookie is actief — speurneus ziet gouden geursporen & verlegen bewoners durven te praten.'
+            : 'Gedroogde Cookie is actief — dappere brul & kracht om zware kisten en takken te verplaatsen.'}
         </span>
       </div>
 

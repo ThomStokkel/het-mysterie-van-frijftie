@@ -1,23 +1,29 @@
 import { useState } from 'react';
-import { CheckCircle2, HelpCircle, Play, X } from 'lucide-react';
+import {
+  Camera,
+  CheckCircle2,
+  HelpCircle,
+  Play,
+  X,
+} from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { CLUE_ORDER, CLUES } from '../data/clues';
 import { PUZZLE_ORDER, PUZZLES_META } from '../data/puzzlesMeta';
-import { CharacterPortrait } from './CharacterArt';
+import { CharacterPortrait, RealPlushPhotoCard } from './CharacterArt';
 import { soundEngine } from '../audio/soundEngine';
 
 export function NotebookModal() {
   const { state, dispatch } = useGame();
-  const [tab, setTab] = useState<'clues' | 'puzzles'>('clues');
+  const [tab, setTab] = useState<'clues' | 'puzzles' | 'photos'>('clues');
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" data-testid="notebook-modal">
       <div className="modal-panel">
         <div className="modal-header">
           <div>
-            <h2 className="modal-title">📓 Mysterie-Notitieboek</h2>
+            <h2 className="modal-title">Koffer &amp; Notitieboek</h2>
             <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#6b472d' }}>
-              Alle aanwijzingen over Frijftie &amp; het puzzelboek
+              Aanwijzingen over Frijftie, puzzelboek &amp; echte knuffelfoto&apos;s
             </div>
           </div>
           <button
@@ -33,7 +39,7 @@ export function NotebookModal() {
           </button>
         </div>
 
-        <div className="tabs-row">
+        <div className="tabs-row" style={{ flexWrap: 'wrap' }}>
           <button
             type="button"
             className={`tab-btn ${tab === 'clues' ? 'active' : ''}`}
@@ -54,12 +60,23 @@ export function NotebookModal() {
           >
             Puzzelboek ({state.solvedPuzzles.length}/{PUZZLE_ORDER.length})
           </button>
+          <button
+            type="button"
+            className={`tab-btn ${tab === 'photos' ? 'active' : ''}`}
+            onClick={() => {
+              soundEngine.playClick();
+              setTab('photos');
+            }}
+          >
+            <Camera size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 5 }} />
+            Echte Foto&apos;s
+          </button>
         </div>
 
-        {tab === 'clues' ? (
+        {tab === 'clues' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="shop-hero" style={{ marginBottom: 4 }}>
-              <CharacterPortrait character="frijftie" size={76} frameColor="#f2c43a" />
+              <CharacterPortrait character="frijftie" size={78} frameColor="#e4b732" />
               <div>
                 <div style={{ fontWeight: 800, color: '#ffe07d' }}>
                   {state.finaleCompleted ? 'Frijftie is weer terecht!' : 'Hoofdmysterie: Waar is Frijftie?'}
@@ -75,8 +92,8 @@ export function NotebookModal() {
               const clue = CLUES[id];
               const found = state.unlockedClues.includes(id);
               return (
-                <div key={id} className="clue-card" style={{ opacity: found ? 1 : 0.6 }}>
-                  <div style={{ fontSize: '1.8rem' }}>{found ? clue.icon : '❓'}</div>
+                <div key={id} className="clue-card" style={{ opacity: found ? 1 : 0.62 }}>
+                  <div style={{ fontSize: '1.7rem' }}>{found ? clue.icon : '?'}</div>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: '1rem' }}>
                       {found ? clue.title : 'Nog verborgen aanwijzing'}
@@ -94,7 +111,9 @@ export function NotebookModal() {
               );
             })}
           </div>
-        ) : (
+        )}
+
+        {tab === 'puzzles' && (
           <div className="puzzle-index-grid">
             {PUZZLE_ORDER.map((id) => {
               const meta = PUZZLES_META[id];
@@ -132,6 +151,19 @@ export function NotebookModal() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {tab === 'photos' && (
+          <div>
+            <p style={{ marginTop: 0, fontWeight: 700, color: '#5c3f28' }}>
+              De échte helden uit Seiphers kamer die de hoofdrol spelen in dit mysterie:
+            </p>
+            <div className="polaroid-strip">
+              <RealPlushPhotoCard character="cookie" label="Cookie (de Beer)" />
+              <RealPlushPhotoCard character="gedroogde_cookie" label="Gedroogde Cookie (de Leeuw)" />
+              <RealPlushPhotoCard character="frijftie" label="Frijftie" />
+            </div>
           </div>
         )}
       </div>

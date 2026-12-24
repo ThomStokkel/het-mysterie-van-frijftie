@@ -1,6 +1,8 @@
-import { Play, RotateCcw, Sparkles } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { CharacterPortrait } from './CharacterArt';
+import { PleinScene } from './scenes/PleinScene';
+import { SteamCloud } from './scenes/laytonSvgParts';
 import { soundEngine } from '../audio/soundEngine';
 
 export function TitleScreen() {
@@ -24,41 +26,74 @@ export function TitleScreen() {
   };
 
   return (
-    <div className="title-screen">
-      <div className="title-sparkles" aria-hidden="true" />
-      <main className="title-card">
-        <div className="title-badge">
-          <Sparkles size={13} style={{ display: 'inline', marginRight: 6, verticalAlign: -2 }} />
-          Een Puzzelavontuur in Pluchestad voor Seipher
-        </div>
-        <h1 className="title-heading">Cookie &amp; Gedroogde Cookie</h1>
-        <p className="title-subtitle">Het Mysterie van de Vermiste Frijftie</p>
+    <div className="title-screen layton-poster">
+      {/* Full steampunk Pluchestad poster background (inspired by New World of Steam!) */}
+      <div className="poster-bg" aria-hidden="true">
+        <PleinScene form="cookie" hasSuperNose={false} />
+        <div className="poster-scrim" />
+      </div>
 
-        <div className="title-cast">
-          <div className="cast-member">
-            <CharacterPortrait
-              character="cookie"
-              size={112}
-              showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
-            />
-            <span>🐻 Cookie</span>
-          </div>
-          <div className="cast-member">
+      <main className="poster-content">
+        <div className="poster-crest">
+          Een Mysterie- &amp; Puzzelavontuur in Pluchestad
+        </div>
+
+        <h1 className="poster-title">
+          Cookie <span>&amp;</span> Gedroogde Cookie
+        </h1>
+        <p className="poster-subtitle">Het Mysterie van de Vermiste Frijftie</p>
+
+        {/* Heroic Professor Layton-style group ensemble standing above billowing steam! */}
+        <div className="poster-ensemble">
+          <div className="ensemble-figure fig-left">
             <CharacterPortrait
               character="gedroogde_cookie"
-              size={112}
+              size={146}
+              variant="bust"
               showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
             />
-            <span>🦁 Gedroogde Cookie</span>
           </div>
-          <div className="cast-member">
-            <CharacterPortrait character="seipher" size={112} />
-            <span>🧒 Seipher (Winkelier)</span>
+          <div className="ensemble-figure fig-center-left">
+            <CharacterPortrait
+              character="seipher"
+              size={156}
+              variant="bust"
+            />
           </div>
-          <div className="cast-member cast-missing">
-            <CharacterPortrait character="frijftie" size={112} frameColor="#f2c43a" />
-            <span>💛 Frijftie?</span>
+          <div className="ensemble-figure fig-center-right">
+            <CharacterPortrait
+              character="cookie"
+              size={162}
+              variant="bust"
+              showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
+            />
           </div>
+          <div className="ensemble-figure fig-right">
+            <CharacterPortrait
+              character="frijftie"
+              size={132}
+              variant="bust"
+            />
+          </div>
+
+          <svg
+            viewBox="0 0 900 110"
+            className="poster-steam-bar"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <SteamCloud x={110} y={76} scale={1.1} />
+            <SteamCloud x={340} y={82} scale={1.0} flip />
+            <SteamCloud x={580} y={80} scale={1.1} />
+            <SteamCloud x={800} y={74} scale={1.15} flip />
+          </svg>
+        </div>
+
+        <div className="poster-labels">
+          <span>Gedroogde Cookie</span>
+          <span>Seipher</span>
+          <span>Cookie</span>
+          <span>Frijftie?</span>
         </div>
 
         <div className="title-actions">
@@ -78,9 +113,9 @@ export function TitleScreen() {
         </div>
 
         {hasProgress && (
-          <p className="title-save-note">
+          <p className="poster-save-note">
             Opgeslagen voortgang: {state.solvedPuzzles.length}/12 puzzels opgelost • {state.coins}{' '}
-            gouden munten • {state.unlockedScenes.length}/5 plekken ontdekt
+            munten • {state.unlockedScenes.length}/5 plekken ontdekt
           </p>
         )}
       </main>
