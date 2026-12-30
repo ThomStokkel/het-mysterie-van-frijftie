@@ -24,6 +24,7 @@ export class PluchestadScene extends Phaser.Scene {
   private currentState: PhaserSyncPayload | null = null;
   private activeSceneId: SceneId = 'plein';
   private interactives: InteractiveMarker[] = [];
+  private sceneCharacters: Array<{ img: Phaser.GameObjects.Image; baseY: number; phase: number }> = [];
   private ambientEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
   private lanternGlow: Phaser.GameObjects.Image | null = null;
   private scentDots: Phaser.GameObjects.Graphics | null = null;
@@ -34,6 +35,7 @@ export class PluchestadScene extends Phaser.Scene {
   private hoverLabelText!: Phaser.GameObjects.Text;
   private hoveredMarker: InteractiveMarker | null = null;
   private scanTimer = 0;
+  private pendingTransition: Phaser.Time.TimerEvent | null = null;
   private unsubs: Array<() => void> = [];
   private flashRect!: Phaser.GameObjects.Rectangle;
 
@@ -45,13 +47,23 @@ export class PluchestadScene extends Phaser.Scene {
     (['plein', 'bakkerij', 'park', 'museum', 'klokkentoren'] as SceneId[]).forEach((id) => {
       this.load.image(`bg_${id}`, assetUrl(`assets/scenes/${id}.jpg`));
     });
+    // In-scene transparent anime sprites for visible characters
+    this.load.image('char_seipher', assetUrl('assets/anime/seipher.png'));
+    this.load.image('char_panda', assetUrl('assets/anime/npc_panda.png'));
+    this.load.image('char_konijn', assetUrl('assets/anime/npc_konijn.png'));
+    this.load.image('char_frijftie', assetUrl('assets/anime/frijftie.png'));
   }
 
   create() {
     this.createParticleTextures();
 
+    // Read the latest React state synchronously so remounting after a puzzle NEVER flashes plein
+    const initial = gameEventBus.getLatestState();
+    this.activeSceneId = initial?.sceneId ?? 'plein';
+    this.currentState = initial;
+
     // Background image sits centered and rock-steady (no mouse parallax)
-    this.bg = this.add.image(WORLD_W / 2, WORLD_H / 2, 'bg_plein').setDepth(0);
+    this.bg = this.add.image(WORLD_W / 2, WORLD_H / 2, `bg_${this.activeSceneId}`).setDepth(0);
     this.fitBackground();
 
     // Subtle lantern glow overlay (especially bright on Museum tower door with Manen-Lantaarn!)
@@ -92,18 +104,23 @@ export class PluchestadScene extends Phaser.Scene {
       })
     );
 
-    this.events.once('shutdown', () => {
+    const cleanup = () => {
+      if (this.pendingTransition) {
+        this.pendingTransition.remove(false);
+        this.pendingTransition = null;
+      }
       this.unsubs.forEach((u) => u());
       this.unsubs = [];
-    });
-    this.events.once('destroy', () => {
-      this.unsubs.forEach((u) => u());
-      this.unsubs = [];
-    });
+    };
+    this.events.once('shutdown', cleanup);
+    this.events.once('destroy', cleanup);
 
-    if (this.currentState) {
-      this.rebuildScene(this.currentState, false);
+    if (initial) {
+      this.rebuildScene(initial, true);
     }
+
+    // Notify React that Phaser scene is ready to receive live updates
+    gameEventBus.emit(EVENTS.SCENE_READY, undefined);
   }
 
   private createParticleTextures() {
@@ -236,16 +253,25 @@ export class PluchestadScene extends Phaser.Scene {
   }
 
   private applyState(payload: PhaserSyncPayload) {
-    const sceneChanged = payload.sceneId !== this.activeSceneId;
     this.currentState = payload;
+    if (!this.bg) return;
 
-    if (sceneChanged && this.bg) {
-      this.cameras.main.fadeOut(180, 38, 25, 19);
-      this.time.delayedCall(190, () => {
-        this.rebuildScene(payload, true);
-        this.cameras.main.fadeIn(260, 38, 25, 19);
+    const sceneChanged = payload.sceneId !== this.activeSceneId;
+
+    if (sceneChanged) {
+      if (this.pendingTransition) {
+        this.pendingTransition.remove(false);
+        this.pendingTransition = null;
+      }
+      this.cameras.main.fadeOut(160, 38, 25, 19);
+      this.pendingTransition = this.time.delayedCall(170, () => {
+        this.pendingTransition = null;
+        if (this.currentState) {
+          this.rebuildScene(this.currentState, true);
+        }
+        this.cameras.main.fadeIn(220, 38, 25, 19);
       });
-    } else if (this.bg) {
+    } else if (!this.pendingTransition) {
       this.rebuildScene(payload, false);
     }
 
@@ -258,6 +284,11 @@ export class PluchestadScene extends Phaser.Scene {
     this.activeSceneId = payload.sceneId;
     this.bg.setTexture(`bg_${payload.sceneId}`);
     this.fitBackground();
+
+    // Clear old in-scene character sprites
+    this.sceneCharacters.forEach((c) => c.img.destroy());
+    this.sceneCharacters = [];
+    this.spawnSceneCharacters(payload);
 
     // Clear old interactive markers
     this.interactives.forEach((m) => {
@@ -438,14 +469,42 @@ export class PluchestadScene extends Phaser.Scene {
     });
   }
 
+  private spawnSceneCharacters(payload: PhaserSyncPayload) {
+    const addChar = (key: string, xPct: number, yPct: number, targetHeight: number, phase = 0) => {
+      if (!this.textures.exists(key)) return;
+      const x = (xPct / 100) * WORLD_W;
+      const y = (yPct / 100) * WORLD_H;
+      const img = this.add.image(x, y, key).setDepth(7);
+      const src = this.textures.get(key).getSourceImage() as HTMLImageElement;
+      if (src && src.height > 0) {
+        const s = targetHeight / src.height;
+        img.setScale(s);
+      }
+      this.sceneCharacters.push({ img, baseY: y, phase });
+    };
+
+    if (payload.sceneId === 'plein') {
+      // Seipher standing right behind his wooden shop stall counter
+      addChar('char_seipher', 25.5, 63.5, 106, 0);
+      // Opa Pandabeer waiting beside the wrought-iron park bench
+      addChar('char_panda', 70, 77, 134, 1.4);
+    } else if (payload.sceneId === 'bakkerij') {
+      // Bakker Konijn behind the oak bakery counter
+      addChar('char_konijn', 49, 47, 142, 0.7);
+    } else if (payload.sceneId === 'klokkentoren') {
+      // Frijftie curled up on the cozy velvet sofa inside the warm alcove
+      addChar('char_frijftie', 83.5, 73, 96, 2.1);
+    }
+  }
+
   private spawnAmbientParticles(sceneId: SceneId) {
     if (sceneId === 'plein') {
-      // Drifting steam clouds from chimneys & subtle golden twilight motes
+      // Drifting steam clouds from Seiphers Winkel chimney & subtle golden twilight motes at fountain
       this.ambientEmitters.push(
         this.add
-          .particles(245, 220, 'steam_puff', {
-            x: { min: -20, max: 20 },
-            y: { min: -10, max: 10 },
+          .particles(280, 205, 'steam_puff', {
+            x: { min: -18, max: 18 },
+            y: { min: -8, max: 8 },
             speedY: { min: -36, max: -16 },
             speedX: { min: 10, max: 26 },
             scale: { start: 0.45, end: 1.55 },
@@ -469,8 +528,8 @@ export class PluchestadScene extends Phaser.Scene {
     } else if (sceneId === 'bakkerij') {
       this.ambientEmitters.push(
         this.add
-          .particles(WORLD_W * 0.9, WORLD_H * 0.62, 'spark_star', {
-            x: { min: -32, max: 32 },
+          .particles(WORLD_W * 0.92, WORLD_H * 0.57, 'spark_star', {
+            x: { min: -28, max: 28 },
             speedY: { min: -55, max: -22 },
             scale: { start: 0.42, end: 0 },
             tint: [0xffcc55, 0xff8c32],
@@ -480,7 +539,7 @@ export class PluchestadScene extends Phaser.Scene {
           })
           .setDepth(4),
         this.add
-          .particles(WORLD_W * 0.52, WORLD_H * 0.14, 'steam_puff', {
+          .particles(WORLD_W * 0.47, WORLD_H * 0.17, 'steam_puff', {
             speedX: { min: -18, max: 18 },
             speedY: { min: 14, max: 34 },
             scale: { start: 0.3, end: 1.1 },
@@ -558,7 +617,7 @@ export class PluchestadScene extends Phaser.Scene {
       payload.sceneId === 'plein'
         ? [[40, 74], [46, 70], [51, 66], [62, 70], [72, 72], [79, 69]]
         : payload.sceneId === 'park'
-          ? [[18, 72], [28, 66], [39, 58], [50, 51], [63, 46], [76, 38]]
+          ? [[20, 74], [34, 52], [51, 47], [65, 50], [79, 46], [77, 36]]
           : [];
     pts.forEach(([xp, yp]) => {
       this.scentDots!.fillStyle(0xffe56b, alpha);
@@ -640,6 +699,11 @@ export class PluchestadScene extends Phaser.Scene {
 
     // Subtle shimmer & scan timer on markers
     const pulse = 0.5 + 0.5 * Math.sin(_time * 0.005);
+
+    // Gentle idle breathing bob for visible NPC / Frijftie sprites
+    this.sceneCharacters.forEach((c) => {
+      c.img.setY(c.baseY + Math.sin(_time * 0.0024 + c.phase) * 2.8);
+    });
 
     // Gentle pulse on stationary hover reticle when hovering a hotspot/coin/part
     if (this.hoverOverlayContainer.visible) {

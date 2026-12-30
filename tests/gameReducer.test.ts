@@ -9,6 +9,7 @@ import {
   SAVE_STORAGE_KEY,
   serializeState,
 } from '../src/state/gameReducer';
+import { gameEventBus } from '../src/engine/eventBus';
 
 describe('gameReducer', () => {
   it('starts a new game on plein with intro dialogue and cookie form', () => {
@@ -164,4 +165,53 @@ describe('gameReducer', () => {
     expect(s.inventionBuilt).toBe(true);
     expect(s.coins).toBe(95);
   });
+
+  it('preserves currentScene across puzzle open/solve/close and title return/continue', () => {
+    let s = gameReducer(createInitialState(), { type: 'START_NEW_GAME' });
+    s = gameReducer(s, { type: 'SOLVE_PUZZLE', puzzleId: 'P02' });
+    s = gameReducer(s, { type: 'TRAVEL_TO_SCENE', sceneId: 'bakkerij' });
+    expect(s.currentScene).toBe('bakkerij');
+
+    // Open -> Solve -> Close puzzle keeps player in bakkerij
+    s = gameReducer(s, { type: 'OPEN_PUZZLE', puzzleId: 'P03' });
+    s = gameReducer(s, { type: 'SOLVE_PUZZLE', puzzleId: 'P03' });
+    s = gameReducer(s, { type: 'CLOSE_PUZZLE' });
+    expect(s.screen).toBe('explore');
+    expect(s.currentScene).toBe('bakkerij');
+
+    // Return to title -> Continue keeps player in bakkerij
+    s = gameReducer(s, { type: 'RETURN_TO_TITLE' });
+    s = gameReducer(s, { type: 'CONTINUE_GAME' });
+    expect(s.screen).toBe('explore');
+    expect(s.currentScene).toBe('bakkerij');
+
+    // Same for park
+    s = gameReducer(s, { type: 'UNLOCK_SCENE', sceneId: 'park' });
+    s = gameReducer(s, { type: 'TRAVEL_TO_SCENE', sceneId: 'park' });
+    s = gameReducer(s, { type: 'OPEN_PUZZLE', puzzleId: 'P06' });
+    s = gameReducer(s, { type: 'CLOSE_PUZZLE' });
+    expect(s.currentScene).toBe('park');
+  });
+
+  it('caches latest state on gameEventBus for safe Phaser scene remounting', () => {
+    gameEventBus.clear();
+    expect(gameEventBus.getLatestState()).toBeNull();
+
+    const payload = {
+      sceneId: 'bakkerij' as const,
+      form: 'cookie' as const,
+      solvedPuzzles: ['P01' as const, 'P02' as const],
+      foundHiddenCoins: [],
+      foundInventionParts: [],
+      upgrades: createInitialState().upgrades,
+      canUnlockTower: false,
+      scanActive: false,
+    };
+    gameEventBus.setLatestState(payload);
+    expect(gameEventBus.getLatestState()?.sceneId).toBe('bakkerij');
+
+    gameEventBus.clear();
+    expect(gameEventBus.getLatestState()).toBeNull();
+  });
 });
+

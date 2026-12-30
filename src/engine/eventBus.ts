@@ -15,6 +15,15 @@ type Listener<T> = (payload: T) => void;
 
 class TypedEventBus {
   private listeners = new Map<string, Set<Listener<unknown>>>();
+  private latestState: PhaserSyncPayload | null = null;
+
+  setLatestState(payload: PhaserSyncPayload): void {
+    this.latestState = payload;
+  }
+
+  getLatestState(): PhaserSyncPayload | null {
+    return this.latestState;
+  }
 
   on<T>(event: string, fn: Listener<T>): () => void {
     let set = this.listeners.get(event);
@@ -36,6 +45,7 @@ class TypedEventBus {
 
   clear(): void {
     this.listeners.clear();
+    this.latestState = null;
   }
 }
 
@@ -44,6 +54,7 @@ export const gameEventBus = new TypedEventBus();
 // Event name constants
 export const EVENTS = {
   SYNC_STATE: 'sync-state',
+  SCENE_READY: 'scene-ready',
   TRIGGER_SCAN: 'trigger-scan',
   PLAY_TRANSFORM: 'play-transform',
   CAMERA_SHAKE: 'camera-shake',

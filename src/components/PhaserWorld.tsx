@@ -7,6 +7,7 @@ import {
   gameEventBus,
   HotspotClickEvent,
   PartClickEvent,
+  PhaserSyncPayload,
 } from '../engine/eventBus';
 import { FormType, SceneHotspot } from '../types/game';
 import { useGame } from '../state/GameContext';
@@ -35,6 +36,22 @@ export function PhaserWorld({
   const [transformBanner, setTransformBanner] = useState<FormType | null>(null);
   const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
 
+  const currentPayload: PhaserSyncPayload = {
+    sceneId: state.currentScene,
+    form: state.form,
+    solvedPuzzles: state.solvedPuzzles,
+    foundHiddenCoins: state.foundHiddenCoins,
+    foundInventionParts: state.foundInventionParts,
+    upgrades: state.upgrades,
+    canUnlockTower: canUnlockTowerDoor(state),
+    scanActive,
+  };
+
+  // Keep latest state available synchronously BEFORE Phaser create() completes
+  const latestPayloadRef = useRef<PhaserSyncPayload>(currentPayload);
+  latestPayloadRef.current = currentPayload;
+  gameEventBus.setLatestState(currentPayload);
+
   // Store latest callbacks in refs so Phaser event handlers never go stale
   const cbRef = useRef({ onHotspotClick, onCoinClick, onPartClick });
   cbRef.current = { onHotspotClick, onCoinClick, onPartClick };
@@ -42,6 +59,8 @@ export function PhaserWorld({
   // Mount Phaser 3 engine once
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
+
+    gameEventBus.setLatestState(latestPayloadRef.current);
 
     const game = new Phaser.Game({
       type: Phaser.AUTO,
@@ -70,12 +89,16 @@ export function PhaserWorld({
     const offHover = gameEventBus.on<string | null>(EVENTS.HOVER_CHANGED, (label) =>
       setIsHoveringInteractive(Boolean(label))
     );
+    const offReady = gameEventBus.on(EVENTS.SCENE_READY, () => {
+      gameEventBus.emit(EVENTS.SYNC_STATE, latestPayloadRef.current);
+    });
 
     return () => {
       offHs();
       offCoin();
       offPart();
       offHover();
+      offReady();
       game.destroy(true);
       gameRef.current = null;
     };
@@ -83,22 +106,8 @@ export function PhaserWorld({
 
   // Sync React GameState into Phaser whenever it changes
   useEffect(() => {
-    const sync = () =>
-      gameEventBus.emit(EVENTS.SYNC_STATE, {
-        sceneId: state.currentScene,
-        form: state.form,
-        solvedPuzzles: state.solvedPuzzles,
-        foundHiddenCoins: state.foundHiddenCoins,
-        foundInventionParts: state.foundInventionParts,
-        upgrades: state.upgrades,
-        canUnlockTower: canUnlockTowerDoor(state),
-        scanActive,
-      });
-
-    sync();
-    // Re-sync shortly after mount in case Phaser scene create() finishes slightly later
-    const t = window.setTimeout(sync, 250);
-    return () => window.clearTimeout(t);
+    gameEventBus.setLatestState(latestPayloadRef.current);
+    gameEventBus.emit(EVENTS.SYNC_STATE, latestPayloadRef.current);
   }, [
     state.currentScene,
     state.form,
