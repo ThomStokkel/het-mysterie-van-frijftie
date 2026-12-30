@@ -33,6 +33,7 @@ export function PhaserWorld({
   const gameRef = useRef<Phaser.Game | null>(null);
   const prevFormRef = useRef<FormType>(state.form);
   const [transformBanner, setTransformBanner] = useState<FormType | null>(null);
+  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
 
   // Store latest callbacks in refs so Phaser event handlers never go stale
   const cbRef = useRef({ onHotspotClick, onCoinClick, onPartClick });
@@ -66,11 +67,15 @@ export function PhaserWorld({
     const offPart = gameEventBus.on<PartClickEvent>(EVENTS.PART_CLICKED, ({ partId, x, y }) =>
       cbRef.current.onPartClick(partId, x, y)
     );
+    const offHover = gameEventBus.on<string | null>(EVENTS.HOVER_CHANGED, (label) =>
+      setIsHoveringInteractive(Boolean(label))
+    );
 
     return () => {
       offHs();
       offCoin();
       offPart();
+      offHover();
       game.destroy(true);
       gameRef.current = null;
     };
@@ -123,7 +128,7 @@ export function PhaserWorld({
     <div className="phaser-stage-wrap">
       <div
         ref={containerRef}
-        className="phaser-canvas-host"
+        className={`phaser-canvas-host${isHoveringInteractive ? ' is-hovering' : ''}`}
         data-testid="phaser-world"
         aria-label={sceneDef.name}
       />

@@ -7,16 +7,16 @@ export const PUZZLES_META: Record<PuzzleId, PuzzleMeta> = {
     title: 'Fontein-Volgorde',
     sceneId: 'plein',
     rewardCoins: 25,
-    recommendedForm: 'cookie',
-    shortPrompt: 'Tik de 4 fonteinstenen in de juiste geurspoor-volgorde aan.',
+    recommendedForm: 'beide',
+    shortPrompt: 'Duw de mossteen weg als leeuw en los het geur-raadsel op als beer!',
     storyIntro:
-      'Rond de fontein staan 4 oude stenen symbolen. Cookie ruikt dat Frijftie ze alle vier aanraakte! Welke was eerst?',
+      'Rond de oude dorpsfontein zitten 4 stenen knoppen en een geheim koperen bordje. Eén steen zit vast onder een zware mossteen!',
     solvedText:
-      'Klik-klak! Onder de vierde steen ligt een geel-oranje stipje van Frijfties doekje verstopt!',
+      'Pling-plong! Het water kolkt open en onder de vierde steen ligt een geel-oranje stipje van Frijfties doekje verstopt!',
     hints: [
-      'Gebruik eerst het Omdraai-medaillon om zeker te weten dat Cookie (de beer) actief is!',
-      'Kijk goed naar de gloeiende gele geur-stipjes op elke steen: 1 stipje betekent nummer 1.',
-      'De volgorde is: Pootafdruk (1) → Koekje (2) → Ster (3) → Maan (4).',
+      'Draai eerst om naar Gedroogde Cookie (de leeuw) en tik op de zware mossteen bovenop de fontein om hem weg te duwen.',
+      'Draai daarna om naar Cookie (de beer): zijn speurneus laat de 3 aanwijzingen op het koperen bordje oplichten!',
+      'Pootafdruk is #1, Maan is #4, en het Koekje komt vóór de Ster. Dus: Pootafdruk → Koekje → Ster → Maan!',
     ],
     usesFlip: true,
   },
@@ -70,7 +70,7 @@ export const PUZZLES_META: Record<PuzzleId, PuzzleMeta> = {
     solvedText:
       'Alle 9 vakjes passen tot op de millimeter! De geur van versgebakken koekjes vult de bakkerij.',
     hints: [
-      'Kies eerst een stuk onderaan en tik op een vakje op de plaat. Met "Draai" draai je het stuk een kwartslag.',
+      'Sleep een koekjesstuk vanaf de werkbank op de koperen 3×3 bakplaat. Klik op de draaiknop (of druk op R) om het stuk een kwartslag te draaien!',
       'Begin met het grootste stuk (het L-stuk van 3 vakjes) in een hoek, bijvoorbeeld linksboven.',
       'Zet de balk van 2 vakjes langs de rand, het andere L-stuk in de tegenovergestelde hoek en vul het laatste vrije vakje met het 1×1 knoopje.',
     ],

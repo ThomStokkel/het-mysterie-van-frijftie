@@ -2,6 +2,83 @@
 
 export const P01_SOLUTION = ['poot', 'koekje', 'ster', 'maan'] as const;
 
+// P04: 3x3 cookie baking tray drag-and-drop puzzle (4 pieces totaling 9 cells)
+export const P04_SIZE = 3;
+
+export interface P04PieceDef {
+  id: string;
+  name: string;
+  color: string;
+  glaze: string;
+  edge: string;
+  cells: Array<[number, number]>;
+}
+
+export const P04_PIECES: P04PieceDef[] = [
+  { id: 'L1', name: 'Honing-Hoek', color: '#e6a83c', glaze: '#f7d278', edge: '#8c5316', cells: [[0, 0], [1, 0], [0, 1]] }, // 3
+  { id: 'L2', name: 'Karamel-Hoek', color: '#c76b3c', glaze: '#e8986b', edge: '#6d3014', cells: [[0, 0], [1, 0], [1, 1]] }, // 3
+  { id: 'B2', name: 'Choco-Stokje', color: '#4d968a', glaze: '#7fc7ba', edge: '#1e524a', cells: [[0, 0], [1, 0]] }, // 2
+  { id: 'K1', name: 'Gouden Knoop', color: '#d95d54', glaze: '#f08f88', edge: '#75251f', cells: [[0, 0]] }, // 1
+];
+
+export type P04Board = (string | null)[][];
+
+export function createEmptyP04Board(): P04Board {
+  return Array.from({ length: P04_SIZE }, () => Array<string | null>(P04_SIZE).fill(null));
+}
+
+export function rotateP04Cells(cells: Array<[number, number]>, times: number): Array<[number, number]> {
+  const steps = ((times % 4) + 4) % 4;
+  let out = cells.map(([x, y]) => [x, y] as [number, number]);
+  for (let i = 0; i < steps; i++) {
+    out = out.map(([x, y]) => [-y, x]);
+    const minX = Math.min(...out.map(([x]) => x));
+    const minY = Math.min(...out.map(([, y]) => y));
+    out = out.map(([x, y]) => [x - minX, y - minY]);
+  }
+  return out;
+}
+
+export function removeP04Piece(board: P04Board, pieceId: string): P04Board {
+  return board.map((row) => row.map((cell) => (cell === pieceId ? null : cell)));
+}
+
+export function canPlaceP04Piece(
+  board: P04Board,
+  pieceId: string,
+  cells: Array<[number, number]>,
+  anchorX: number,
+  anchorY: number
+): boolean {
+  return cells.every(([dx, dy]) => {
+    const tx = anchorX + dx;
+    const ty = anchorY + dy;
+    if (tx < 0 || tx >= P04_SIZE || ty < 0 || ty >= P04_SIZE) return false;
+    const occupant = board[ty][tx];
+    return occupant === null || occupant === pieceId;
+  });
+}
+
+export function placeP04Piece(
+  board: P04Board,
+  pieceId: string,
+  cells: Array<[number, number]>,
+  anchorX: number,
+  anchorY: number
+): P04Board | null {
+  const cleaned = removeP04Piece(board, pieceId);
+  if (!canPlaceP04Piece(cleaned, pieceId, cells, anchorX, anchorY)) return null;
+  const next = cleaned.map((row) => [...row]);
+  cells.forEach(([dx, dy]) => {
+    next[anchorY + dy][anchorX + dx] = pieceId;
+  });
+  return next;
+}
+
+export function isP04BoardComplete(board: P04Board): boolean {
+  return board.length === P04_SIZE && board.every((row) => row.length === P04_SIZE && row.every(Boolean));
+}
+
 // P03: Choose 3 distinct cookies that sum exactly to 18 grams
 export const P03_TARGET_GRAMS = 18;
 export const P03_COOKIE_WEIGHTS = [3, 4, 5, 6, 7, 9] as const;

@@ -28,16 +28,12 @@ export class PluchestadScene extends Phaser.Scene {
   private lanternGlow: Phaser.GameObjects.Image | null = null;
   private scentDots: Phaser.GameObjects.Graphics | null = null;
   private radarRing: Phaser.GameObjects.Graphics | null = null;
-  private loupeContainer!: Phaser.GameObjects.Container;
-  private loupeRing!: Phaser.GameObjects.Graphics;
-  private loupeLabelBg!: Phaser.GameObjects.Graphics;
-  private loupeLabelText!: Phaser.GameObjects.Text;
+  private hoverOverlayContainer!: Phaser.GameObjects.Container;
+  private hoverReticle!: Phaser.GameObjects.Graphics;
+  private hoverLabelBg!: Phaser.GameObjects.Graphics;
+  private hoverLabelText!: Phaser.GameObjects.Text;
   private hoveredMarker: InteractiveMarker | null = null;
   private scanTimer = 0;
-  private pointerTargetX = WORLD_W / 2;
-  private pointerTargetY = WORLD_H / 2;
-  private parallaxX = 0;
-  private parallaxY = 0;
   private unsubs: Array<() => void> = [];
   private flashRect!: Phaser.GameObjects.Rectangle;
 
@@ -54,7 +50,7 @@ export class PluchestadScene extends Phaser.Scene {
   create() {
     this.createParticleTextures();
 
-    // Background image scaled slightly larger for smooth parallax pan
+    // Background image sits centered and rock-steady (no mouse parallax)
     this.bg = this.add.image(WORLD_W / 2, WORLD_H / 2, 'bg_plein').setDepth(0);
     this.fitBackground();
 
@@ -77,32 +73,8 @@ export class PluchestadScene extends Phaser.Scene {
       .rectangle(WORLD_W / 2, WORLD_H / 2, WORLD_W, WORLD_H, 0xfff3c4, 0)
       .setDepth(30);
 
-    // Authentic Professor Layton Brass Magnifying Glass cursor
-    this.createLoupe();
-
-    // Pointer tracking for parallax & always-visible magnifying glass
-    let loupeInitialized = false;
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      this.pointerTargetX = Phaser.Math.Clamp(p.x, 0, WORLD_W);
-      this.pointerTargetY = Phaser.Math.Clamp(p.y, 0, WORLD_H);
-      if (!loupeInitialized) {
-        loupeInitialized = true;
-        this.loupeContainer.setPosition(this.pointerTargetX, this.pointerTargetY);
-      }
-      this.loupeContainer.setVisible(true);
-    });
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.pointerTargetX = Phaser.Math.Clamp(p.x, 0, WORLD_W);
-      this.pointerTargetY = Phaser.Math.Clamp(p.y, 0, WORLD_H);
-      this.loupeContainer.setPosition(this.pointerTargetX, this.pointerTargetY);
-      this.loupeContainer.setVisible(true);
-    });
-    this.input.on('gameout', () => {
-      this.loupeContainer.setVisible(false);
-    });
-    this.input.on('gameover', () => {
-      this.loupeContainer.setVisible(true);
-    });
+    // Stationary hover reticle + tooltip (hardware CSS magnifying glass cursor handles pointer motion with zero lag)
+    this.createHoverOverlay();
 
     // EventBus subscriptions
     this.unsubs.push(
@@ -180,17 +152,18 @@ export class PluchestadScene extends Phaser.Scene {
   private fitBackground() {
     const tex = this.textures.get(`bg_${this.activeSceneId}`).getSourceImage() as HTMLImageElement;
     if (!tex || !tex.width) return;
-    const scale = Math.max(WORLD_W / tex.width, WORLD_H / tex.height) * 1.055;
+    const scale = Math.max(WORLD_W / tex.width, WORLD_H / tex.height);
     this.bg.setScale(scale);
+    this.bg.setPosition(WORLD_W / 2, WORLD_H / 2);
   }
 
-  private createLoupe() {
-    this.loupeRing = this.add.graphics();
-    this.drawLoupe(false);
+  private createHoverOverlay() {
+    this.hoverReticle = this.add.graphics();
+    this.drawHoverReticle(0xffb336);
 
-    this.loupeLabelBg = this.add.graphics();
-    this.loupeLabelText = this.add
-      .text(0, -48, '', {
+    this.hoverLabelBg = this.add.graphics();
+    this.hoverLabelText = this.add
+      .text(0, -56, '', {
         fontFamily: 'Fraunces, Georgia, serif',
         fontSize: '15px',
         fontStyle: 'bold',
@@ -199,61 +172,67 @@ export class PluchestadScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.loupeContainer = this.add
+    this.hoverOverlayContainer = this.add
       .container(WORLD_W / 2, WORLD_H / 2, [
-        this.loupeRing,
-        this.loupeLabelBg,
-        this.loupeLabelText,
+        this.hoverReticle,
+        this.hoverLabelBg,
+        this.hoverLabelText,
       ])
       .setDepth(40)
-      .setVisible(true);
+      .setVisible(false);
   }
 
-  private drawLoupe(active: boolean) {
-    this.loupeRing.clear();
-    const r = active ? 25 : 21;
+  private drawHoverReticle(color: number) {
+    this.hoverReticle.clear();
+    // Soft outer halo
+    this.hoverReticle.lineStyle(9, color, 0.28);
+    this.hoverReticle.strokeCircle(0, 0, 34);
+    // Crisp dark ink frame + bright brass ring
+    this.hoverReticle.lineStyle(5, 0x261913, 0.9);
+    this.hoverReticle.strokeCircle(0, 0, 29);
+    this.hoverReticle.lineStyle(2.8, 0xffe57f, 1);
+    this.hoverReticle.strokeCircle(0, 0, 29);
+    // Four compass tick notches
+    const tIn = 23;
+    const tOut = 37;
+    this.hoverReticle.lineStyle(2.6, 0xffe57f, 0.95);
+    this.hoverReticle.lineBetween(0, -tOut, 0, -tIn);
+    this.hoverReticle.lineBetween(0, tIn, 0, tOut);
+    this.hoverReticle.lineBetween(-tOut, 0, -tIn, 0);
+    this.hoverReticle.lineBetween(tIn, 0, tOut, 0);
+  }
 
-    // Soft drop shadow for clear visibility on both dark and light artwork
-    this.loupeRing.fillStyle(0x140b06, 0.34);
-    this.loupeRing.fillCircle(3, 5, r + 3);
-    this.loupeRing.lineStyle(11, 0x140b06, 0.28);
-    this.loupeRing.lineBetween(17, 19, 34, 36);
+  private showHoverOverlay(marker: InteractiveMarker) {
+    this.drawHoverReticle(marker.color);
+    this.hoverLabelText.setText(marker.label);
 
-    // Carved mahogany handle + brass ferrule
-    this.loupeRing.lineStyle(10, 0x261913, 0.95);
-    this.loupeRing.lineBetween(14, 14, 32, 32);
-    this.loupeRing.lineStyle(6, 0x8f5226, 1);
-    this.loupeRing.lineBetween(16, 16, 30, 30);
-    this.loupeRing.lineStyle(6, 0xe0aa3e, 1);
-    this.loupeRing.lineBetween(14, 14, 18, 18);
+    const w = this.hoverLabelText.width + 22;
+    const h = 30;
+    const halfW = w / 2;
 
-    // Subtle glass lens tint
-    this.loupeRing.fillStyle(active ? 0xffbe3b : 0xdff6f5, active ? 0.38 : 0.2);
-    this.loupeRing.fillCircle(0, 0, r);
+    // Flip tooltip below marker if near top edge so it never clips
+    const labelY = marker.y < 82 ? 56 : -56;
+    // Clamp tooltip horizontally inside the playfield
+    const minX = 18 + halfW;
+    const maxX = WORLD_W - 18 - halfW;
+    const desiredGlobalX = Phaser.Math.Clamp(marker.x, minX, maxX);
+    const labelX = desiredGlobalX - marker.x;
 
-    // Active orange-gold aura
-    if (active) {
-      this.loupeRing.lineStyle(10, 0xffa624, 0.45);
-      this.loupeRing.strokeCircle(0, 0, r + 4);
-    }
+    this.hoverLabelText.setPosition(labelX, labelY);
+    this.hoverLabelBg.clear();
+    this.hoverLabelBg.fillStyle(0x261913, 0.94);
+    this.hoverLabelBg.lineStyle(2, 0xf2c652, 1);
+    this.hoverLabelBg.fillRoundedRect(labelX - halfW, labelY - h / 2, w, h, 12);
+    this.hoverLabelBg.strokeRoundedRect(labelX - halfW, labelY - h / 2, w, h, 12);
 
-    // Crisp outer ink + gleaming brass rim
-    this.loupeRing.lineStyle(6.5, 0x261913, 0.95);
-    this.loupeRing.strokeCircle(0, 0, r);
-    this.loupeRing.lineStyle(3.2, active ? 0xffe46e : 0xe8b954, 1);
-    this.loupeRing.strokeCircle(0, 0, r);
+    this.hoverOverlayContainer.setPosition(marker.x, marker.y);
+    this.hoverOverlayContainer.setVisible(true);
+  }
 
-    // Glass specular highlight arc
-    this.loupeRing.lineStyle(2.5, 0xffffff, 0.85);
-    this.loupeRing.beginPath();
-    this.loupeRing.arc(0, 0, r - 7, -2.5, -1.35);
-    this.loupeRing.strokePath();
-
-    // Precision center dot so the player always sees the exact click point
-    this.loupeRing.fillStyle(0x261913, 0.85);
-    this.loupeRing.fillCircle(0, 0, 3.2);
-    this.loupeRing.fillStyle(active ? 0xffe46e : 0xffffff, 1);
-    this.loupeRing.fillCircle(0, 0, 1.8);
+  private hideHoverOverlay() {
+    this.hoverOverlayContainer.setVisible(false);
+    this.hoverLabelText.setText('');
+    this.hoverLabelBg.clear();
   }
 
   private applyState(payload: PhaserSyncPayload) {
@@ -288,6 +267,8 @@ export class PluchestadScene extends Phaser.Scene {
     });
     this.interactives = [];
     this.hoveredMarker = null;
+    this.hideHoverOverlay();
+    gameEventBus.emit(EVENTS.HOVER_CHANGED, null);
 
     if (resetAmbient || this.ambientEmitters.length === 0) {
       this.ambientEmitters.forEach((e) => e.destroy());
@@ -441,15 +422,13 @@ export class PluchestadScene extends Phaser.Scene {
 
     zone.on('pointerover', () => {
       this.hoveredMarker = marker;
-      this.drawLoupe(true);
-      this.setLoupeLabel(label);
+      this.showHoverOverlay(marker);
       gameEventBus.emit(EVENTS.HOVER_CHANGED, label);
     });
     zone.on('pointerout', () => {
       if (this.hoveredMarker === marker) {
         this.hoveredMarker = null;
-        this.drawLoupe(false);
-        this.setLoupeLabel('');
+        this.hideHoverOverlay();
         gameEventBus.emit(EVENTS.HOVER_CHANGED, null);
       }
     });
@@ -457,18 +436,6 @@ export class PluchestadScene extends Phaser.Scene {
       this.spawnSparkBurst(x, y, color, 14);
       onClick();
     });
-  }
-
-  private setLoupeLabel(text: string) {
-    this.loupeLabelText.setText(text);
-    this.loupeLabelBg.clear();
-    if (!text) return;
-    const w = this.loupeLabelText.width + 20;
-    const h = 28;
-    this.loupeLabelBg.fillStyle(0x261913, 0.94);
-    this.loupeLabelBg.lineStyle(2, 0xf2c652, 1);
-    this.loupeLabelBg.fillRoundedRect(-w / 2, -48 - h / 2, w, h, 12);
-    this.loupeLabelBg.strokeRoundedRect(-w / 2, -48 - h / 2, w, h, 12);
   }
 
   private spawnAmbientParticles(sceneId: SceneId) {
@@ -671,21 +638,15 @@ export class PluchestadScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     const dt = delta / 1000;
 
-    // Smooth parallax offset following pointer
-    const targetPx = ((this.pointerTargetX / WORLD_W) - 0.5) * -28;
-    const targetPy = ((this.pointerTargetY / WORLD_H) - 0.5) * -16;
-    this.parallaxX = Phaser.Math.Linear(this.parallaxX, targetPx, Math.min(1, dt * 4));
-    this.parallaxY = Phaser.Math.Linear(this.parallaxY, targetPy, Math.min(1, dt * 4));
-    this.bg.setPosition(WORLD_W / 2 + this.parallaxX, WORLD_H / 2 + this.parallaxY);
-
-    // Update magnifying glass position smoothly
-    this.loupeContainer.setPosition(
-      Phaser.Math.Linear(this.loupeContainer.x, this.pointerTargetX, Math.min(1, dt * 22)),
-      Phaser.Math.Linear(this.loupeContainer.y, this.pointerTargetY, Math.min(1, dt * 22))
-    );
-
     // Subtle shimmer & scan timer on markers
     const pulse = 0.5 + 0.5 * Math.sin(_time * 0.005);
+
+    // Gentle pulse on stationary hover reticle when hovering a hotspot/coin/part
+    if (this.hoverOverlayContainer.visible) {
+      const s = 1 + pulse * 0.08;
+      this.hoverReticle.setScale(s);
+      this.hoverReticle.setAlpha(0.84 + pulse * 0.16);
+    }
     if (this.scanTimer > 0) {
       this.scanTimer = Math.max(0, this.scanTimer - dt);
     }
