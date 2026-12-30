@@ -1606,3 +1606,259 @@ button:disabled {
     transform-origin: bottom center;
   }
 }
+
+/* ========================================================================== */
+/* Phaser 3 WebGL Engine + Japanese Anime Sprite Styles                       */
+/* ========================================================================== */
+
+.poster-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.anime-bust-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.anime-sprite-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(24, 14, 6, 0.48));
+}
+
+.anime-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transform: scale(1.16) translateY(6%);
+}
+
+.detective-badge {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe27a, #c98e2b);
+  border: 2.5px solid #261913;
+  color: #261913;
+  font-size: 0.95rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.anime-ensemble {
+  padding-top: 4px;
+  padding-bottom: 0;
+  margin-bottom: 8px;
+  max-width: 880px;
+}
+
+.anime-ensemble .ensemble-figure {
+  margin: 0 -22px;
+  filter: drop-shadow(0 12px 22px rgba(18, 10, 5, 0.65));
+}
+
+.phaser-stage-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 5px solid var(--brass);
+  outline: 3px solid var(--wood-dark);
+  background: #261913;
+  box-shadow: var(--shadow-lg);
+}
+
+.phaser-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.phaser-canvas-host {
+  width: 100%;
+  height: 100%;
+  cursor: none;
+}
+
+.phaser-canvas-host canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Dramatic anime transformation cut-in overlay! */
+.anime-transform-cutin {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  animation: cutin-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anime-transform-cutin.is-cookie {
+  background: radial-gradient(circle, rgba(255, 232, 148, 0.88), rgba(145, 92, 22, 0.72));
+}
+
+.anime-transform-cutin.is-lion {
+  background: radial-gradient(circle, rgba(255, 178, 112, 0.88), rgba(122, 42, 18, 0.78));
+}
+
+.transform-speedlines {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.42) 0deg 6deg,
+    transparent 6deg 16deg
+  );
+  animation: spin 1.6s linear infinite;
+  opacity: 0.65;
+}
+
+.transform-hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.transform-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  color: #fff6d6;
+  text-shadow: 0 4px 0 #261913, 0 8px 24px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.06em;
+  background: #261913;
+  border: 4px solid #f2c44c;
+  border-radius: 16px;
+  padding: 4px 22px;
+  transform: rotate(-2deg);
+}
+
+/* iPad / Touch quick-inspect bar (only shown while Scan is active!) */
+.scan-chips-bar {
+  position: absolute;
+  left: 12px;
+  right: 136px;
+  bottom: 12px;
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  background: rgba(38, 25, 19, 0.86);
+  border: 2.5px solid #e0ad38;
+  border-radius: 16px;
+  padding: 8px 10px;
+  backdrop-filter: blur(4px);
+}
+
+.scan-chip {
+  background: linear-gradient(180deg, #faf0d8, #e6cc98);
+  color: #261913;
+  border: 2px solid #261913;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.scan-chip.is-part {
+  background: linear-gradient(180deg, #c6faf5, #6bc7be);
+}
+
+.scan-chip.is-coin {
+  background: linear-gradient(180deg, #fff3a8, #ebb734);
+}
+
+/* Anime Speedlines "DÁT IS DE OPLOSSING!" Solved Banner */
+.solved-banner-anime {
+  position: relative;
+  overflow: hidden;
+}
+
+.solved-banner-anime::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 102, 0.25) 0deg 8deg,
+    transparent 8deg 20deg
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.solved-cutin-ribbon {
+  position: relative;
+  z-index: 2;
+  background: #9c2e28;
+  color: #fff2be;
+  border: 3px solid #261913;
+  outline: 2px solid #f2c44c;
+  border-radius: 12px;
+  padding: 6px 22px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 6px 14px rgba(38, 25, 19, 0.35);
+}
+
+@keyframes cutin-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 768px) {
+  .anime-ensemble .ensemble-figure {
+    margin: 0 -28px;
+    transform: scale(0.68);
+  }
+  .phaser-canvas-host {
+    cursor: pointer;
+  }
+}

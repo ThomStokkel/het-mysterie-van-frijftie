@@ -254,16 +254,36 @@ class SoundEngine {
       const [lead, bass] = melody[this.musicStep % melody.length];
       const now = this.ctx.currentTime;
       if (lead) {
+        // Music-box lead
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(lead, now);
-        gain.gain.setValueAtTime(0.018, now);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+        gain.gain.setValueAtTime(0.016, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.56);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.58);
+
+        // Warm European accordion reed harmony (detuned triangle pair through lowpass)
+        const accFilter = this.ctx.createBiquadFilter();
+        accFilter.type = 'lowpass';
+        accFilter.frequency.setValueAtTime(920, now);
+        const accGain = this.ctx.createGain();
+        accGain.gain.setValueAtTime(0.007, now);
+        accGain.gain.exponentialRampToValueAtTime(0.0006, now + 0.62);
+        accFilter.connect(accGain);
+        accGain.connect(this.ctx.destination);
+        [-2.5, 2.5].forEach((detune) => {
+          const reed = this.ctx!.createOscillator();
+          reed.type = 'sawtooth';
+          reed.frequency.setValueAtTime(lead * 0.5, now);
+          reed.detune.setValueAtTime(detune, now);
+          reed.connect(accFilter);
+          reed.start(now);
+          reed.stop(now + 0.64);
+        });
       }
       if (bass) {
         const osc = this.ctx.createOscillator();

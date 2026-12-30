@@ -13,6 +13,11 @@ import {
   HINT_COOKIE_COST,
   SAVE_STORAGE_KEY,
 } from '../data/constants';
+import {
+  INVENTION_BUILD_BONUS,
+  INVENTION_PART_VALUE,
+  INVENTION_PARTS,
+} from '../data/inventionParts';
 
 export { HIDDEN_COIN_VALUE, HINT_COOKIE_COST, SAVE_STORAGE_KEY };
 
@@ -47,6 +52,8 @@ export function createInitialState(): GameState {
     finaleCompleted: false,
     lastRewardCoins: 0,
     totalCoinsEarned: 20,
+    foundInventionParts: [],
+    inventionBuilt: false,
   };
 }
 
@@ -58,6 +65,8 @@ export type GameAction =
   | { type: 'SET_FORM'; form: 'cookie' | 'gedroogde_cookie' }
   | { type: 'TRAVEL_TO_SCENE'; sceneId: SceneId }
   | { type: 'COLLECT_HIDDEN_COIN'; coinId: string }
+  | { type: 'COLLECT_INVENTION_PART'; partId: string }
+  | { type: 'BUILD_INVENTION' }
   | { type: 'START_DIALOGUE'; dialogueId: string }
   | { type: 'CLOSE_DIALOGUE' }
   | { type: 'OPEN_PUZZLE'; puzzleId: PuzzleId }
@@ -161,6 +170,40 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         coins: state.coins + HIDDEN_COIN_VALUE,
         totalCoinsEarned: state.totalCoinsEarned + HIDDEN_COIN_VALUE,
         toastMessage: `+${HIDDEN_COIN_VALUE} gouden munten gevonden!`,
+      };
+    }
+
+    case 'COLLECT_INVENTION_PART': {
+      if (state.foundInventionParts.includes(action.partId)) {
+        return state;
+      }
+      const part = INVENTION_PARTS.find((p) => p.id === action.partId);
+      const nextParts = [...state.foundInventionParts, action.partId];
+      const allFound = nextParts.length >= INVENTION_PARTS.length;
+      return {
+        ...state,
+        foundInventionParts: nextParts,
+        coins: state.coins + INVENTION_PART_VALUE,
+        totalCoinsEarned: state.totalCoinsEarned + INVENTION_PART_VALUE,
+        toastMessage: allFound
+          ? `Alle 5 onderdelen gevonden! Bouw de Stoom-Speurballon in Seiphers Winkel! (+${INVENTION_PART_VALUE} munten)`
+          : `Steampunk-onderdeel gevonden: ${part?.name ?? 'Onderdeel'}! (+${INVENTION_PART_VALUE} munten)`,
+      };
+    }
+
+    case 'BUILD_INVENTION': {
+      if (
+        state.inventionBuilt ||
+        state.foundInventionParts.length < INVENTION_PARTS.length
+      ) {
+        return state;
+      }
+      return {
+        ...state,
+        inventionBuilt: true,
+        coins: state.coins + INVENTION_BUILD_BONUS,
+        totalCoinsEarned: state.totalCoinsEarned + INVENTION_BUILD_BONUS,
+        toastMessage: `Seiphers Gouden Stoom-Speurballon is klaar! (+${INVENTION_BUILD_BONUS} bonusmunten!)`,
       };
     }
 
@@ -388,6 +431,10 @@ export function loadSavedState(storage?: Storage): GameState | null {
         ...base.upgrades,
         ...(parsed.upgrades ?? {}),
       },
+      foundInventionParts: Array.isArray(parsed.foundInventionParts)
+        ? parsed.foundInventionParts
+        : [],
+      inventionBuilt: Boolean(parsed.inventionBuilt),
       screen: 'title',
       toastMessage: null,
       activeModal: null,

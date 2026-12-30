@@ -69,6 +69,8 @@ export interface GameState {
   finaleCompleted: boolean;
   lastRewardCoins: number;
   totalCoinsEarned: number;
+  foundInventionParts: string[];
+  inventionBuilt: boolean;
 }
 
 export interface DialogueLine {

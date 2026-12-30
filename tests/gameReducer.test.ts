@@ -135,5 +135,33 @@ describe('gameReducer', () => {
     expect(restored?.solvedPuzzles).toContain('P01');
     expect(restored?.coins).toBe(45);
     expect(restored?.screen).toBe('title');
+    expect(restored?.foundInventionParts).toEqual([]);
+    expect(restored?.inventionBuilt).toBe(false);
+  });
+
+  it('collects steampunk invention parts idempotently and builds the Steam Balloon at 5/5', () => {
+    let s = createInitialState();
+    s = gameReducer(s, { type: 'COLLECT_INVENTION_PART', partId: 'part_propeller' });
+    expect(s.foundInventionParts).toHaveLength(1);
+    expect(s.coins).toBe(30);
+
+    // Duplicate pickup does not add coins twice
+    s = gameReducer(s, { type: 'COLLECT_INVENTION_PART', partId: 'part_propeller' });
+    expect(s.foundInventionParts).toHaveLength(1);
+    expect(s.coins).toBe(30);
+
+    // Cannot build before all 5 parts are found
+    const earlyBuild = gameReducer(s, { type: 'BUILD_INVENTION' });
+    expect(earlyBuild.inventionBuilt).toBe(false);
+
+    ['part_kompas', 'part_zeil', 'part_tandwiel', 'part_stoomketel'].forEach((id) => {
+      s = gameReducer(s, { type: 'COLLECT_INVENTION_PART', partId: id });
+    });
+    expect(s.foundInventionParts).toHaveLength(5);
+    expect(s.coins).toBe(70);
+
+    s = gameReducer(s, { type: 'BUILD_INVENTION' });
+    expect(s.inventionBuilt).toBe(true);
+    expect(s.coins).toBe(95);
   });
 });

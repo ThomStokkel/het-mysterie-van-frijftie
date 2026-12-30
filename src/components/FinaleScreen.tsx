@@ -23,19 +23,19 @@ export function FinaleScreen() {
 
         <div className="title-cast">
           <div className="cast-member">
-            <CharacterPortrait character="cookie" size={104} showDetectiveOutfit={state.upgrades.detective_outfit >= 1} />
+            <CharacterPortrait character="cookie" size={146} variant="bust" showDetectiveOutfit={state.upgrades.detective_outfit >= 1} />
             <span>Cookie</span>
           </div>
           <div className="cast-member">
-            <CharacterPortrait character="frijftie" size={126} frameColor="#f2c43a" />
-            <span>💛 Frijftie!</span>
+            <CharacterPortrait character="frijftie" size={156} variant="bust" />
+            <span>Frijftie!</span>
           </div>
           <div className="cast-member">
-            <CharacterPortrait character="gedroogde_cookie" size={104} showDetectiveOutfit={state.upgrades.detective_outfit >= 1} />
+            <CharacterPortrait character="gedroogde_cookie" size={146} variant="bust" showDetectiveOutfit={state.upgrades.detective_outfit >= 1} />
             <span>Gedroogde Cookie</span>
           </div>
           <div className="cast-member">
-            <CharacterPortrait character="seipher" size={104} />
+            <CharacterPortrait character="seipher" size={146} variant="bust" />
             <span>Seipher</span>
           </div>
         </div>
@@ -48,6 +48,12 @@ export function FinaleScreen() {
           <div className="stat-tile">
             <div className="stat-value">{state.foundHiddenCoins.length}/25</div>
             <div style={{ fontWeight: 800, fontSize: '0.86rem' }}>Verstopte munten</div>
+          </div>
+          <div className="stat-tile">
+            <div className="stat-value">{state.foundInventionParts.length}/5</div>
+            <div style={{ fontWeight: 800, fontSize: '0.86rem' }}>
+              {state.inventionBuilt ? 'Ballon gebouwd!' : 'Ballon-onderdelen'}
+            </div>
           </div>
           <div className="stat-tile">
             <div className="stat-value">{boughtUpgrades}</div>

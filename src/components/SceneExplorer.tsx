@@ -1,37 +1,21 @@
-import { useState } from 'react';
-import {
-  Check,
-  Coins,
-  Compass,
-  Footprints,
-  KeyRound,
-  Lock,
-  MessageCircle,
-  Puzzle,
-  Search,
-  Sparkles,
-  Store,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Coins, Compass, Radar, Wrench } from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { canUnlockTowerDoor } from '../state/gameReducer';
 import { SCENES } from '../data/scenes';
+import { INVENTION_PARTS } from '../data/inventionParts';
 import { SceneHotspot } from '../types/game';
-import { SceneArtwork } from './SceneArtwork';
+import { PhaserWorld } from './PhaserWorld';
+import { EVENTS, gameEventBus } from '../engine/eventBus';
 import { FlipMedallion } from './FlipMedallion';
 import { soundEngine } from '../audio/soundEngine';
 
-interface FloatingPop {
-  id: string;
-  x: number;
-  y: number;
-}
-
 function getGoalText(state: ReturnType<typeof useGame>['state']): string {
   if (state.finaleCompleted) {
-    return 'Frijftie is weer terug! Speel gerust puzzels opnieuw of zoek alle 25 gouden munten.';
+    return 'Frijftie is weer terug! Speel puzzels opnieuw of bouw Seiphers Stoom-Speurballon.';
   }
   if (!state.solvedPuzzles.includes('P01')) {
-    return 'Doel: Onderzoek de Oude Fontein op het Plein als Cookie (de beer).';
+    return 'Doel: Beweeg het vergrootglas over de Oude Fontein (of druk op Scan!) als Cookie.';
   }
   if (!state.solvedPuzzles.includes('P02')) {
     return 'Doel: Open de Vastzittende Winkelkist links met Gedroogde Cookie & Cookie!';
@@ -54,43 +38,45 @@ function getGoalText(state: ReturnType<typeof useGame>['state']): string {
   return 'Doel: Red Frijftie uit het uurwerk rechts in de Klokkentoren!';
 }
 
-function HotspotIcon({ hs, isSolved }: { hs: SceneHotspot; isSolved: boolean }) {
-  if (isSolved) return <Check size={24} strokeWidth={3} />;
-  if (hs.id === 'hs_toren_frijftie') return <Sparkles size={23} />;
-  if (hs.kind === 'shop') return <Store size={22} />;
-  if (hs.kind === 'dialogue') return <MessageCircle size={22} />;
-  if (hs.kind === 'door') {
-    return hs.targetScene === 'klokkentoren' ? <KeyRound size={22} /> : <Footprints size={22} />;
-  }
-  return hs.cookieGlow ? <Search size={22} /> : <Puzzle size={22} />;
-}
-
 export function SceneExplorer() {
   const { state, dispatch } = useGame();
   const scene = SCENES[state.currentScene];
-  const [pops, setPops] = useState<FloatingPop[]>([]);
-
-  const hasSuperNose = state.upgrades.super_speurneus >= 1;
-  const hasLantern = state.upgrades.manen_lantaarn >= 1;
+  const [scanActive, setScanActive] = useState(false);
 
   const foundCount = scene.hiddenCoins.filter((c) =>
     state.foundHiddenCoins.includes(c.id)
   ).length;
 
-  const handleCollectCoin = (coinId: string, x: number, y: number) => {
+  useEffect(() => {
+    if (!scanActive) return;
+    const t = window.setTimeout(() => setScanActive(false), 6200);
+    return () => window.clearTimeout(t);
+  }, [scanActive]);
+
+  const handleScan = () => {
+    soundEngine.unlockAndStartMusic();
+    soundEngine.playSniff();
+    setScanActive(true);
+    gameEventBus.emit(EVENTS.TRIGGER_SCAN, undefined);
+  };
+
+  const handleCollectCoin = (coinId: string) => {
     if (state.foundHiddenCoins.includes(coinId)) return;
     soundEngine.unlockAndStartMusic();
     soundEngine.playCoin();
     dispatch({ type: 'COLLECT_HIDDEN_COIN', coinId });
-    const popId = `${coinId}-${Date.now()}`;
-    setPops((prev) => [...prev, { id: popId, x, y }]);
-    window.setTimeout(() => {
-      setPops((prev) => prev.filter((p) => p.id !== popId));
-    }, 1150);
+  };
+
+  const handleCollectPart = (partId: string) => {
+    if (state.foundInventionParts.includes(partId)) return;
+    soundEngine.unlockAndStartMusic();
+    soundEngine.playSuccess();
+    dispatch({ type: 'COLLECT_INVENTION_PART', partId });
   };
 
   const handleHotspotClick = (hs: SceneHotspot) => {
     soundEngine.unlockAndStartMusic();
+    setScanActive(false);
 
     if (hs.kind === 'shop') {
       soundEngine.playClick();
@@ -164,119 +150,65 @@ export function SceneExplorer() {
   return (
     <main className="explorer-wrapper">
       <div className="goal-strip">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Compass size={20} color="#7d4a16" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          <Compass size={20} color="#7d4a16" style={{ flexShrink: 0 }} />
           <span>{getGoalText(state)}</span>
         </div>
-        <div
-          style={{
-            whiteSpace: 'nowrap',
-            fontSize: '0.84rem',
-            color: '#6b472d',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-          }}
-        >
-          <Coins size={15} color="#b88014" />
-          {foundCount}/{scene.hiddenCoins.length} munten hier
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              whiteSpace: 'nowrap',
+              fontSize: '0.82rem',
+              color: '#6b472d',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <Coins size={14} color="#b88014" />
+            {foundCount}/{scene.hiddenCoins.length}
+          </span>
+          <span
+            style={{
+              whiteSpace: 'nowrap',
+              fontSize: '0.82rem',
+              color: '#21605e',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+            data-testid="hud-parts"
+          >
+            <Wrench size={14} color="#2c7d78" />
+            {state.foundInventionParts.length}/{INVENTION_PARTS.length}
+          </span>
+          <button
+            type="button"
+            className={scanActive ? 'btn-teal' : 'btn-primary'}
+            style={{ padding: '5px 12px', fontSize: '0.82rem', borderRadius: 999 }}
+            data-testid="scan-btn"
+            onClick={handleScan}
+          >
+            <Radar size={15} /> Scan!
+          </button>
         </div>
       </div>
 
-      <section className="scene-stage" aria-label={scene.name}>
-        <SceneArtwork
-          sceneId={scene.id}
-          form={state.form}
-          hasLantern={hasLantern}
-          hasSuperNose={hasSuperNose}
-          clockRunning={state.solvedPuzzles.includes('P11')}
-          frijftieFound={state.finaleCompleted}
+      <section className="scene-stage phaser-stage-container" aria-label={scene.name}>
+        <PhaserWorld
+          scanActive={scanActive}
+          onHotspotClick={handleHotspotClick}
+          onCoinClick={(id) => handleCollectCoin(id)}
+          onPartClick={(id) => handleCollectPart(id)}
         />
-
-        {/* Hidden Coins (Layton Hint Coins!) */}
-        {scene.hiddenCoins.map((coin) => {
-          if (state.foundHiddenCoins.includes(coin.id)) return null;
-          return (
-            <button
-              key={coin.id}
-              type="button"
-              data-testid={`hidden-coin-${coin.id}`}
-              className={`hidden-coin-btn ${hasSuperNose ? 'sparkle' : ''}`}
-              style={{ left: `${coin.x}%`, top: `${coin.y}%` }}
-              aria-label={`Verborgen munt bij ${coin.label}`}
-              title="Glinstert daar iets?"
-              onClick={() => handleCollectCoin(coin.id, coin.x, coin.y)}
-            >
-              <Coins size={16} />
-            </button>
-          );
-        })}
-
-        {/* Floating +5 coin popups */}
-        {pops.map((p) => (
-          <div
-            key={p.id}
-            className="floating-coin-pop"
-            style={{ left: `${p.x}%`, top: `${p.y}%` }}
-          >
-            +5 munten!
-          </div>
-        ))}
-
-        {/* Authentic Engraved Brass Layton Investigation Hotspots */}
-        {scene.hotspots.map((hs) => {
-          if (
-            hs.condition?.hideWhenPuzzleSolved &&
-            state.solvedPuzzles.includes(hs.condition.hideWhenPuzzleSolved)
-          ) {
-            return null;
-          }
-          const isSolved = hs.puzzleId ? state.solvedPuzzles.includes(hs.puzzleId) : false;
-          const isLockedDoor =
-            hs.kind === 'door' &&
-            hs.targetScene &&
-            !state.unlockedScenes.includes(hs.targetScene) &&
-            !(hs.targetScene === 'klokkentoren' && canUnlockTowerDoor(state));
-
-          const showCookieGlow = hs.cookieGlow && state.form === 'cookie' && !isSolved;
-          const showLionShake = hs.lionShake && state.form === 'gedroogde_cookie' && !isSolved;
-
-          return (
-            <button
-              key={hs.id}
-              type="button"
-              data-testid={`hotspot-${hs.id}`}
-              className={[
-                'scene-hotspot',
-                hs.accent ? `hotspot-accent-${hs.accent}` : '',
-                isSolved ? 'hotspot-solved' : '',
-                showCookieGlow ? 'hotspot-glow' : '',
-                showLionShake ? 'hotspot-shake' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              style={{ left: `${hs.x}%`, top: `${hs.y}%` }}
-              onClick={() => handleHotspotClick(hs)}
-            >
-              <span className="hotspot-bubble">
-                <HotspotIcon hs={hs} isSolved={isSolved} />
-                {isLockedDoor && (
-                  <span className="hotspot-lock-badge">
-                    <Lock size={11} />
-                  </span>
-                )}
-              </span>
-              <span className="hotspot-label">{hs.label}</span>
-            </button>
-          );
-        })}
       </section>
 
       <div className="explorer-status-line">
         <span>
           {state.form === 'cookie'
-            ? 'Cookie is actief — speurneus ziet gouden geursporen & verlegen bewoners durven te praten.'
-            : 'Gedroogde Cookie is actief — dappere brul & kracht om zware kisten en takken te verplaatsen.'}
+            ? 'Cookie is actief — speurneus ziet gouden geursporen. Beweeg het vergrootglas of druk op Scan!'
+            : 'Gedroogde Cookie is actief — dappere brul & kracht voor zware kisten en takken!'}
         </span>
       </div>
 

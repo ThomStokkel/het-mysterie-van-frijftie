@@ -110,20 +110,23 @@ export function PuzzleShell({ puzzleId, renderPuzzle }: PuzzleShellProps) {
         <div className="puzzle-story">{meta.storyIntro}</div>
 
         {justSolved ? (
-          <div className="solved-banner" data-testid="puzzle-solved-banner">
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+          <div className="solved-banner solved-banner-anime" data-testid="puzzle-solved-banner">
+            <div className="solved-cutin-ribbon">DÁT IS DE OPLOSSING!</div>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center', zIndex: 2 }}>
               <CharacterPortrait
                 character="cookie"
-                size={84}
+                size={128}
+                variant="bust"
                 showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
               />
               <CharacterPortrait
                 character="gedroogde_cookie"
-                size={84}
+                size={128}
+                variant="bust"
                 showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
               />
             </div>
-            <h3 className="font-display" style={{ margin: 0, fontSize: '1.9rem', color: '#1d6431' }}>
+            <h3 className="font-display" style={{ margin: 0, fontSize: '1.9rem', color: '#1d6431', zIndex: 2 }}>
               <Sparkles size={24} style={{ display: 'inline', verticalAlign: -4, marginRight: 6 }} />
               Geweldig Opgelost!
             </h3>

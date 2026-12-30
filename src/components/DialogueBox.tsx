@@ -80,11 +80,11 @@ export function DialogueBox() {
   return (
     <div className="dialogue-backdrop" role="dialog" aria-modal="true" data-testid="dialogue-box">
       <div className="layton-vn-stage" onClick={handleAdvance}>
-        {/* Large visual-novel character bust standing ABOVE the parchment text box! */}
+        {/* Large transparent Japanese anime bust rising above the parchment text box! */}
         <div className={`layton-vn-bust ${isRight ? 'is-right' : 'is-left'}`}>
           <CharacterPortrait
             character={currentLine.speaker}
-            size={170}
+            size={215}
             variant="bust"
             showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
           />

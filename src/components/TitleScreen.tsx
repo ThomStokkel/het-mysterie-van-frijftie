@@ -1,8 +1,7 @@
 import { Play, RotateCcw } from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { CharacterPortrait } from './CharacterArt';
-import { PleinScene } from './scenes/PleinScene';
-import { SteamCloud } from './scenes/laytonSvgParts';
+import { assetUrl } from '../utils/assetUrl';
 import { soundEngine } from '../audio/soundEngine';
 
 export function TitleScreen() {
@@ -27,9 +26,12 @@ export function TitleScreen() {
 
   return (
     <div className="title-screen layton-poster">
-      {/* Full steampunk Pluchestad poster background (inspired by New World of Steam!) */}
       <div className="poster-bg" aria-hidden="true">
-        <PleinScene form="cookie" hasSuperNose={false} />
+        <img
+          src={assetUrl('assets/scenes/title_bg.jpg')}
+          alt="Pluchestad panorama"
+          className="poster-bg-img"
+        />
         <div className="poster-scrim" />
       </div>
 
@@ -43,50 +45,30 @@ export function TitleScreen() {
         </h1>
         <p className="poster-subtitle">Het Mysterie van de Vermiste Frijftie</p>
 
-        {/* Heroic Professor Layton-style group ensemble standing above billowing steam! */}
-        <div className="poster-ensemble">
+        {/* Heroic anime group poster ensemble */}
+        <div className="poster-ensemble anime-ensemble">
           <div className="ensemble-figure fig-left">
             <CharacterPortrait
               character="gedroogde_cookie"
-              size={146}
+              size={220}
               variant="bust"
               showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
             />
           </div>
           <div className="ensemble-figure fig-center-left">
-            <CharacterPortrait
-              character="seipher"
-              size={156}
-              variant="bust"
-            />
+            <CharacterPortrait character="seipher" size={236} variant="bust" />
           </div>
           <div className="ensemble-figure fig-center-right">
             <CharacterPortrait
               character="cookie"
-              size={162}
+              size={240}
               variant="bust"
               showDetectiveOutfit={state.upgrades.detective_outfit >= 1}
             />
           </div>
           <div className="ensemble-figure fig-right">
-            <CharacterPortrait
-              character="frijftie"
-              size={132}
-              variant="bust"
-            />
+            <CharacterPortrait character="frijftie" size={184} variant="bust" />
           </div>
-
-          <svg
-            viewBox="0 0 900 110"
-            className="poster-steam-bar"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <SteamCloud x={110} y={76} scale={1.1} />
-            <SteamCloud x={340} y={82} scale={1.0} flip />
-            <SteamCloud x={580} y={80} scale={1.1} />
-            <SteamCloud x={800} y={74} scale={1.15} flip />
-          </svg>
         </div>
 
         <div className="poster-labels">
@@ -115,7 +97,7 @@ export function TitleScreen() {
         {hasProgress && (
           <p className="poster-save-note">
             Opgeslagen voortgang: {state.solvedPuzzles.length}/12 puzzels opgelost • {state.coins}{' '}
-            munten • {state.unlockedScenes.length}/5 plekken ontdekt
+            munten • {state.foundInventionParts.length}/5 onderdelen
           </p>
         )}
       </main>
