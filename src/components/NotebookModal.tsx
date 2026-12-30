@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  Camera,
-  CheckCircle2,
-  HelpCircle,
-  Play,
-  X,
-} from 'lucide-react';
+import { BookOpen, Camera, CheckCircle2, Play, Puzzle, X } from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { CLUE_ORDER, CLUES } from '../data/clues';
 import { PUZZLE_ORDER, PUZZLES_META } from '../data/puzzlesMeta';
@@ -18,154 +12,235 @@ export function NotebookModal() {
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" data-testid="notebook-modal">
-      <div className="modal-panel">
-        <div className="modal-header">
-          <div>
-            <h2 className="modal-title">Koffer &amp; Notitieboek</h2>
-            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#6b472d' }}>
-              Aanwijzingen over Frijftie, puzzelboek &amp; echte knuffelfoto&apos;s
-            </div>
-          </div>
+      <div className="diary-outer-cover">
+        {/* Sewn ribbon bookmark tabs protruding from top of the leather diary */}
+        <div className="diary-ribbons">
           <button
             type="button"
-            className="hud-btn"
-            onClick={() => {
-              soundEngine.playClick();
-              dispatch({ type: 'CLOSE_MODAL' });
-            }}
-            aria-label="Sluit notitieboek"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="tabs-row" style={{ flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className={`tab-btn ${tab === 'clues' ? 'active' : ''}`}
+            className={`diary-ribbon rib-gold ${tab === 'clues' ? 'is-active' : ''}`}
             onClick={() => {
               soundEngine.playClick();
               setTab('clues');
             }}
           >
-            Aanwijzingen ({state.unlockedClues.length}/{CLUE_ORDER.length})
+            <BookOpen size={14} /> Aanwijzingen ({state.unlockedClues.length}/{CLUE_ORDER.length})
           </button>
           <button
             type="button"
-            className={`tab-btn ${tab === 'puzzles' ? 'active' : ''}`}
+            className={`diary-ribbon rib-teal ${tab === 'puzzles' ? 'is-active' : ''}`}
             onClick={() => {
               soundEngine.playClick();
               setTab('puzzles');
             }}
           >
-            Puzzelboek ({state.solvedPuzzles.length}/{PUZZLE_ORDER.length})
+            <Puzzle size={14} /> Puzzelboek ({state.solvedPuzzles.length}/{PUZZLE_ORDER.length})
           </button>
           <button
             type="button"
-            className={`tab-btn ${tab === 'photos' ? 'active' : ''}`}
+            className={`diary-ribbon rib-rose ${tab === 'photos' ? 'is-active' : ''}`}
             onClick={() => {
               soundEngine.playClick();
               setTab('photos');
             }}
           >
-            <Camera size={14} style={{ display: 'inline', verticalAlign: -2, marginRight: 5 }} />
-            Echte Foto&apos;s
+            <Camera size={14} /> Echte Foto&apos;s
           </button>
         </div>
 
-        {tab === 'clues' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="shop-hero" style={{ marginBottom: 4 }}>
-              <CharacterPortrait character="frijftie" size={78} frameColor="#e4b732" />
-              <div>
-                <div style={{ fontWeight: 800, color: '#ffe07d' }}>
-                  {state.finaleCompleted ? 'Frijftie is weer terecht!' : 'Hoofdmysterie: Waar is Frijftie?'}
+        <button
+          type="button"
+          className="antique-close-btn"
+          onClick={() => {
+            soundEngine.playClick();
+            dispatch({ type: 'CLOSE_MODAL' });
+          }}
+          aria-label="Sluit dagboek"
+        >
+          <X size={18} />
+        </button>
+
+        {/* Two-page open leather-bound detective diary spread */}
+        <div className="diary-spread">
+          {tab === 'clues' && (
+            <>
+              {/* Left Page: Official Missing Case Dossier */}
+              <div className="diary-page page-left">
+                <div className="diary-page-head">Dossier • Zaak #001</div>
+                <div className="dossier-stamp">
+                  {state.finaleCompleted ? 'OPGELOST!' : 'VERMIST'}
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: '0.9rem', lineHeight: 1.4 }}>
-                  Zoek door heel Pluchestad naar sporen van het beige knuffeldoek-leeuwtje met de
-                  gele ruche-kraag, gestippeld doekje en geel oorknoopje.
+
+                <div className="dossier-portrait-frame">
+                  <CharacterPortrait character="frijftie" size={148} variant="bust" />
+                </div>
+
+                <h3 className="diary-heading" style={{ textAlign: 'center', margin: '10px 0 6px' }}>
+                  Frijftie
+                </h3>
+                <p className="diary-body" style={{ textAlign: 'center' }}>
+                  Beige knuffeldoek-leeuwtje met gele ruche-kraag, geel-oranje gestippeld
+                  doekje en het beroemde gele oorknoopje.
                 </p>
+
+                <div className="diary-rule-note">
+                  <strong>Voortgang:</strong> {state.unlockedClues.length} van {CLUE_ORDER.length}{' '}
+                  sporen gevonden • {state.foundInventionParts.length}/5 ballon-onderdelen.
+                </div>
+                <div className="diary-page-num">— 1 —</div>
               </div>
-            </div>
 
-            {CLUE_ORDER.map((id) => {
-              const clue = CLUES[id];
-              const found = state.unlockedClues.includes(id);
-              return (
-                <div key={id} className="clue-card" style={{ opacity: found ? 1 : 0.62 }}>
-                  <div style={{ fontSize: '1.7rem' }}>{found ? clue.icon : '?'}</div>
-                  <div>
-                    <div style={{ fontWeight: 800, fontSize: '1rem' }}>
-                      {found ? clue.title : 'Nog verborgen aanwijzing'}
-                    </div>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#7a5426' }}>
-                      {clue.locationName}
-                    </div>
-                    <p style={{ margin: '4px 0 0', fontSize: '0.88rem', lineHeight: 1.4 }}>
-                      {found
-                        ? clue.storyText
-                        : 'Blijf speuren en puzzels oplossen om dit spoor te vinden!'}
-                    </p>
+              <div className="diary-spine" aria-hidden="true" />
+
+              {/* Right Page: Hand-written clue entries */}
+              <div className="diary-page page-right diary-lined">
+                <div className="diary-page-head">Gevonden Aanwijzingen</div>
+                <div className="diary-entries-list">
+                  {CLUE_ORDER.map((id, idx) => {
+                    const clue = CLUES[id];
+                    const found = state.unlockedClues.includes(id);
+                    return (
+                      <div key={id} className={`diary-entry ${found ? 'is-found' : 'is-locked'}`}>
+                        <div className="diary-entry-num">0{idx + 1}</div>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="diary-entry-title">
+                            {found ? clue.title : 'Onbekend spoor…'}
+                          </div>
+                          <div className="diary-entry-loc">{clue.locationName}</div>
+                          <p className="diary-entry-text">
+                            {found
+                              ? clue.storyText
+                              : 'Blijf speuren door Pluchestad om dit spoor in het dagboek te schrijven.'}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="diary-page-num">— 2 —</div>
+              </div>
+            </>
+          )}
+
+          {tab === 'puzzles' && (
+            <>
+              <div className="diary-page page-left diary-lined">
+                <div className="diary-page-head">Puzzelboek • Deel I</div>
+                <div className="diary-puzzle-list">
+                  {PUZZLE_ORDER.slice(0, 6).map((id) => {
+                    const meta = PUZZLES_META[id];
+                    const solved = state.solvedPuzzles.includes(id);
+                    const unlocked = state.unlockedScenes.includes(meta.sceneId);
+                    return (
+                      <div key={id} className={`diary-puzzle-row ${solved ? 'is-solved' : ''}`}>
+                        <span className="diary-pz-num">{String(meta.number).padStart(2, '0')}</span>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="diary-entry-title">
+                            {unlocked ? meta.title : 'Geheime puzzel'}
+                          </div>
+                          <div className="diary-entry-loc">+{meta.rewardCoins} munten</div>
+                        </div>
+                        {solved ? (
+                          <button
+                            type="button"
+                            className="diary-replay-btn"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              dispatch({ type: 'OPEN_PUZZLE', puzzleId: id });
+                            }}
+                          >
+                            <CheckCircle2 size={14} /> <Play size={12} />
+                          </button>
+                        ) : (
+                          <span className="diary-pz-pending">{unlocked ? 'Open' : '—'}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="diary-page-num">— 3 —</div>
+              </div>
+
+              <div className="diary-spine" aria-hidden="true" />
+
+              <div className="diary-page page-right diary-lined">
+                <div className="diary-page-head">Puzzelboek • Deel II</div>
+                <div className="diary-puzzle-list">
+                  {PUZZLE_ORDER.slice(6).map((id) => {
+                    const meta = PUZZLES_META[id];
+                    const solved = state.solvedPuzzles.includes(id);
+                    const unlocked = state.unlockedScenes.includes(meta.sceneId);
+                    return (
+                      <div key={id} className={`diary-puzzle-row ${solved ? 'is-solved' : ''}`}>
+                        <span className="diary-pz-num">{String(meta.number).padStart(2, '0')}</span>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="diary-entry-title">
+                            {unlocked ? meta.title : 'Geheime puzzel'}
+                          </div>
+                          <div className="diary-entry-loc">+{meta.rewardCoins} munten</div>
+                        </div>
+                        {solved ? (
+                          <button
+                            type="button"
+                            className="diary-replay-btn"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              dispatch({ type: 'OPEN_PUZZLE', puzzleId: id });
+                            }}
+                          >
+                            <CheckCircle2 size={14} /> <Play size={12} />
+                          </button>
+                        ) : (
+                          <span className="diary-pz-pending">{unlocked ? 'Open' : '—'}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="diary-page-num">— 4 —</div>
+              </div>
+            </>
+          )}
+
+          {tab === 'photos' && (
+            <>
+              <div className="diary-page page-left">
+                <div className="diary-page-head">Plakboek • De Speurneuzen</div>
+                <p className="diary-body" style={{ marginTop: 4 }}>
+                  De échte knuffels uit Seiphers kamer die als helden in Pluchestad op avontuur gaan!
+                </p>
+                <div className="scrapbook-polaroid-col">
+                  <div className="scrapbook-tape-wrap">
+                    <span className="washi-tape" aria-hidden="true" />
+                    <RealPlushPhotoCard character="cookie" label="Cookie (de Beer)" />
+                  </div>
+                  <div className="scrapbook-tape-wrap">
+                    <span className="washi-tape tape-alt" aria-hidden="true" />
+                    <RealPlushPhotoCard character="gedroogde_cookie" label="Gedroogde Cookie (de Leeuw)" />
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <div className="diary-page-num">— 5 —</div>
+              </div>
 
-        {tab === 'puzzles' && (
-          <div className="puzzle-index-grid">
-            {PUZZLE_ORDER.map((id) => {
-              const meta = PUZZLES_META[id];
-              const solved = state.solvedPuzzles.includes(id);
-              const unlocked = state.unlockedScenes.includes(meta.sceneId);
-              return (
-                <div key={id} className="puzzle-index-card" style={{ flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                    <span className="puzzle-number">#{meta.number}</span>
-                    {solved ? (
-                      <CheckCircle2 size={20} color="#2f7d4d" />
-                    ) : (
-                      <HelpCircle size={20} color="#9e7540" />
-                    )}
+              <div className="diary-spine" aria-hidden="true" />
+
+              <div className="diary-page page-right">
+                <div className="diary-page-head">Plakboek • De Vermiste Vriend</div>
+                <div className="scrapbook-single">
+                  <div className="scrapbook-tape-wrap">
+                    <span className="washi-tape" aria-hidden="true" />
+                    <RealPlushPhotoCard character="frijftie" label="Frijftie — Ons Lieve Leeuwtje" />
                   </div>
-                  <div style={{ fontWeight: 800, fontSize: '0.96rem' }}>
-                    {unlocked ? meta.title : 'Geheime puzzel'}
-                  </div>
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b4a2a' }}>
-                    {solved ? 'Opgelost! (Opnieuw spelen mag altijd)' : unlocked ? 'Klaar om te spelen' : 'Nog niet ontdekt'}
-                  </div>
-                  {solved && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      style={{ padding: '5px 10px', fontSize: '0.8rem', width: '100%' }}
-                      onClick={() => {
-                        soundEngine.playClick();
-                        dispatch({ type: 'OPEN_PUZZLE', puzzleId: id });
-                      }}
-                    >
-                      <Play size={14} /> Speel opnieuw
-                    </button>
-                  )}
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        {tab === 'photos' && (
-          <div>
-            <p style={{ marginTop: 0, fontWeight: 700, color: '#5c3f28' }}>
-              De échte helden uit Seiphers kamer die de hoofdrol spelen in dit mysterie:
-            </p>
-            <div className="polaroid-strip">
-              <RealPlushPhotoCard character="cookie" label="Cookie (de Beer)" />
-              <RealPlushPhotoCard character="gedroogde_cookie" label="Gedroogde Cookie (de Leeuw)" />
-              <RealPlushPhotoCard character="frijftie" label="Frijftie" />
-            </div>
-          </div>
-        )}
+                <p className="diary-body" style={{ textAlign: 'center', marginTop: 14 }}>
+                  “We beloven dat we je altijd terugvinden, Frijftie!”
+                  <br />
+                  <strong style={{ color: '#6b472d' }}>— Cookie, Gedroogde Cookie &amp; Seipher</strong>
+                </p>
+                <div className="diary-page-num">— 6 —</div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
 import { PuzzleComponentProps } from '../components/PuzzleShell';
 import { useGame } from '../state/GameContext';
+import { InstrumentSvg } from './PuzzleVisuals';
 import { soundEngine } from '../audio/soundEngine';
 
 interface Pad {
@@ -72,8 +73,8 @@ export function P10Muziekdoos({ onSolve, onMistake, resetToken }: PuzzleComponen
         kind: 'warn',
         text:
           pad.form === 'cookie'
-            ? '🦁 Deze klokjes zijn voor Cookie (de beer)! Draai om.'
-            : '🐻 Deze diepe gongen zijn voor Gedroogde Cookie (de leeuw)! Draai om.',
+            ? 'Deze klokjes zijn voor Cookie (de beer)! Draai om.'
+            : 'Deze diepe gongen zijn voor Gedroogde Cookie (de leeuw)! Draai om.',
       });
       return;
     }
@@ -91,7 +92,7 @@ export function P10Muziekdoos({ onSolve, onMistake, resetToken }: PuzzleComponen
           setInputIdx(0);
           setFeedback({
             kind: 'ok',
-            text: 'Prachtig!! Nu Ronde 2 (5 tonen). Druk op "Speel melodie"!',
+            text: 'Prachtig! Nu Ronde 2 (5 tonen). Druk op "Speel melodie"!',
           });
         } else {
           onSolve();
@@ -112,7 +113,7 @@ export function P10Muziekdoos({ onSolve, onMistake, resetToken }: PuzzleComponen
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, width: '100%' }}>
       <div className={`puzzle-feedback ${feedback.kind}`}>{feedback.text}</div>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
         <button
           type="button"
           className="btn-primary"
@@ -126,50 +127,60 @@ export function P10Muziekdoos({ onSolve, onMistake, resetToken }: PuzzleComponen
         </div>
       </div>
 
-      {/* Visual cue strip of current pattern */}
+      {/* Visual cue strip */}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         {pattern.map((padId, i) => (
           <div
             key={i}
             style={{
-              width: 34,
-              height: 34,
+              width: 36,
+              height: 36,
               borderRadius: '50%',
               background: i < inputIdx ? '#47a35f' : litPad === padId ? '#ffe57a' : PADS[padId].color,
-              border: '3px solid #2d1a0d',
+              border: '2.5px solid #261913',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '0.9rem',
+              color: '#fff',
+              fontWeight: 900,
+              fontSize: '0.72rem',
             }}
           >
-            {PADS[padId].form === 'cookie' ? '🐻' : '🦁'}
+            {PADS[padId].form === 'cookie' ? 'C' : 'L'}
           </div>
         ))}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(140px, 180px))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(150px, 190px))', gap: 14 }}>
         {PADS.map((pad) => (
           <button
             key={pad.id}
             type="button"
             onClick={() => handlePadPress(pad)}
             style={{
-              padding: '18px 12px',
+              padding: '16px 12px',
               borderRadius: 18,
-              border: `4px solid ${litPad === pad.id ? '#fff280' : '#2d1a0d'}`,
-              background: pad.color,
-              color: '#fff',
+              border: `3px solid ${litPad === pad.id ? '#fff280' : '#261913'}`,
+              background: `linear-gradient(180deg, ${pad.color}, #2e1d13)`,
+              color: '#fff6de',
               fontWeight: 800,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 6,
               transform: litPad === pad.id ? 'scale(1.06)' : 'scale(1)',
-              boxShadow: litPad === pad.id ? '0 0 24px rgba(255,232,92,0.9)' : '0 4px 10px rgba(0,0,0,0.25)',
+              boxShadow: litPad === pad.id ? '0 0 26px rgba(255,232,92,0.9)' : '0 6px 14px rgba(0,0,0,0.28)',
               transition: 'transform 0.14s ease',
             }}
           >
-            <div style={{ fontSize: '1.7rem' }}>{pad.form === 'cookie' ? '🔔' : '🥁'}</div>
-            <div>{pad.label}</div>
+            <InstrumentSvg
+              kind={pad.form === 'cookie' ? 'chime' : 'gong'}
+              color={pad.color}
+              size={52}
+            />
+            <div className="font-display">{pad.label}</div>
             <div style={{ fontSize: '0.75rem', opacity: 0.9 }}>
-              {pad.form === 'cookie' ? 'Alleen Cookie 🐻' : 'Alleen Leeuw 🦁'}
+              {pad.form === 'cookie' ? 'Cookie (C)' : 'Gedroogde Cookie (L)'}
             </div>
           </button>
         ))}

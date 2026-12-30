@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { PuzzleComponentProps } from '../components/PuzzleShell';
 import { useGame } from '../state/GameContext';
 import { CharacterPortrait } from '../components/CharacterArt';
+import { StoneEmblemSvg } from './PuzzleVisuals';
 import { soundEngine } from '../audio/soundEngine';
 
 const CODE_SYMBOLS = [
-  { id: 'ster', icon: '⭐', label: 'Ster' },
-  { id: 'maan', icon: '🌙', label: 'Maan' },
-  { id: 'knoop', icon: '🟡', label: 'Knoop' },
+  { id: 'ster', label: 'Ster' },
+  { id: 'maan', label: 'Maan' },
+  { id: 'knoop', label: 'Knoop' },
 ] as const;
 
 export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleComponentProps) {
@@ -40,7 +41,7 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
   const handleFindDot = (idx: 0 | 1 | 2) => {
     if (!isCookie) {
       soundEngine.playWrong();
-      setFeedback({ kind: 'warn', text: '🐻 Draai om naar Cookie (de beer) om de gele stipjes te ruiken!' });
+      setFeedback({ kind: 'warn', text: 'Draai om naar Cookie (de beer) om de gele stipjes te ruiken!' });
       return;
     }
     soundEngine.playSniff();
@@ -59,7 +60,7 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
   const handleLever = (idx: 0 | 1) => {
     if (!isLion) {
       soundEngine.playWrong();
-      setFeedback({ kind: 'warn', text: '🦁 Alleen Gedroogde Cookie is sterk genoeg voor deze hendels!' });
+      setFeedback({ kind: 'warn', text: 'Alleen Gedroogde Cookie is sterk genoeg voor deze hendels!' });
       return;
     }
     soundEngine.playClick();
@@ -86,7 +87,7 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
   const handleCodePress = (id: string) => {
     if (!isCookie) {
       soundEngine.playWrong();
-      setFeedback({ kind: 'warn', text: '🐻 Draai om naar Cookie om het fijne sleutelpaneel in te drukken!' });
+      setFeedback({ kind: 'warn', text: 'Draai om naar Cookie om het fijne sleutelpaneel in te drukken!' });
       return;
     }
     soundEngine.playClick();
@@ -103,26 +104,27 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
       setEnteredCode([]);
       setFeedback({
         kind: 'warn',
-        text: 'Oeps! Probeer opnieuw: Ster (⭐) → Maan (🌙) → Knoop (🟡).',
+        text: 'Oeps! Probeer opnieuw: Ster → Maan → Knoop.',
       });
     }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, width: '100%' }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        <CharacterPortrait character="frijftie" size={76} frameColor="#f2c43a" />
-        <div style={{ display: 'flex', gap: 6 }}>
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <CharacterPortrait character="frijftie" size={96} variant="bust" />
+        <div style={{ display: 'flex', gap: 8 }}>
           {[1, 2, 3].map((p) => (
             <span
               key={p}
               style={{
-                padding: '5px 12px',
+                padding: '5px 14px',
                 borderRadius: 999,
                 fontWeight: 800,
                 fontSize: '0.84rem',
-                background: phase > p ? '#2f7d4d' : phase === p ? '#d9a130' : '#d8cab0',
+                background: phase > p ? '#2f7d4d' : phase === p ? '#c99028' : '#d8cab0',
                 color: phase >= p ? '#fff' : '#5e4630',
+                border: '2px solid #261913',
               }}
             >
               Stap {p}
@@ -141,9 +143,13 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
               type="button"
               onClick={() => handleFindDot(i as 0 | 1 | 2)}
               className={foundDots[i] ? 'btn-teal' : isCookie ? 'btn-primary' : 'btn-secondary'}
-              style={{ width: 120, height: 96, flexDirection: 'column' }}
+              style={{ width: 126, height: 108, flexDirection: 'column' }}
             >
-              <span style={{ fontSize: '2rem' }}>{foundDots[i] ? sym.icon : '🟡'}</span>
+              {foundDots[i] ? (
+                <StoneEmblemSvg emblem={sym.id} size={46} />
+              ) : (
+                <span className="scent-dot-pip" style={{ width: 22, height: 22 }} />
+              )}
               <span>{foundDots[i] ? `${i + 1}. ${sym.label}` : 'Ruik stipje!'}</span>
             </button>
           ))}
@@ -160,7 +166,7 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
                 onClick={() => handleLever(i)}
                 className={levers[i] ? 'btn-teal' : isLion ? 'btn-lion' : 'btn-secondary'}
               >
-                {levers[i] ? `✓ Hendel ${i + 1} open` : `🔧 Trek hendel ${i + 1}`}
+                {levers[i] ? `✓ Hendel ${i + 1} open` : `Trek hendel ${i + 1}`}
               </button>
             ))}
           </div>
@@ -170,7 +176,7 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
             onClick={handleMegaRoar}
             disabled={roared}
           >
-            📣 Geef de Mega-Brul!
+            Geef de Mega-Brul!
           </button>
         </div>
       )}
@@ -178,7 +184,7 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
       {phase === 3 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
           <div style={{ fontWeight: 800, color: '#5c3c1e' }}>
-            Ingevoerd: {enteredCode.length}/3 — Code: ⭐ → 🌙 → 🟡
+            Ingevoerd: {enteredCode.length}/3 — Code: Ster → Maan → Knoop
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
             {CODE_SYMBOLS.map((sym) => (
@@ -186,10 +192,10 @@ export function P12FinaleSamenSterk({ onSolve, onMistake, resetToken }: PuzzleCo
                 key={sym.id}
                 type="button"
                 className={isCookie ? 'btn-primary' : 'btn-secondary'}
-                style={{ width: 112, height: 90, flexDirection: 'column' }}
+                style={{ width: 120, height: 102, flexDirection: 'column' }}
                 onClick={() => handleCodePress(sym.id)}
               >
-                <span style={{ fontSize: '2rem' }}>{sym.icon}</span>
+                <StoneEmblemSvg emblem={sym.id} size={46} />
                 <span>{sym.label}</span>
               </button>
             ))}

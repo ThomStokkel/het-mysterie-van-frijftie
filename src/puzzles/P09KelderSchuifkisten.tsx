@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Undo2 } from 'lucide-react';
 import { PuzzleComponentProps } from '../components/PuzzleShell';
 import { useGame } from '../state/GameContext';
+import { assetUrl } from '../utils/assetUrl';
+import { WoodenCrateSvg } from './PuzzleVisuals';
 import {
   Direction,
   isSokobanSolved,
@@ -44,7 +46,7 @@ export function P09KelderSchuifkisten({ onSolve, resetToken }: PuzzleComponentPr
       soundEngine.playWrong();
       setFeedback({
         kind: 'warn',
-        text: '🐻 Deze kelderkisten zijn superzwaar! Draai om naar Gedroogde Cookie (de leeuw).',
+        text: 'Deze kelderkisten zijn superzwaar! Draai om naar Gedroogde Cookie (de leeuw).',
       });
       return;
     }
@@ -78,13 +80,14 @@ export function P09KelderSchuifkisten({ onSolve, resetToken }: PuzzleComponentPr
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${P09_SIZE}, 56px)`,
-          gridTemplateRows: `repeat(${P09_SIZE}, 56px)`,
+          gridTemplateColumns: `repeat(${P09_SIZE}, 60px)`,
+          gridTemplateRows: `repeat(${P09_SIZE}, 60px)`,
           gap: 5,
-          padding: 10,
-          background: '#4a3324',
+          padding: 12,
+          background: 'linear-gradient(145deg, #3c2618, #26180f)',
           borderRadius: 16,
-          border: '4px solid #2b1a10',
+          border: '3px solid #c99638',
+          boxShadow: 'inset 0 4px 16px rgba(0,0,0,0.5), 0 8px 20px rgba(38,25,19,0.28)',
         }}
       >
         {Array.from({ length: P09_SIZE }).map((_, y) =>
@@ -100,20 +103,34 @@ export function P09KelderSchuifkisten({ onSolve, resetToken }: PuzzleComponentPr
                 style={{
                   borderRadius: 10,
                   background: isWall
-                    ? '#2b1d14'
+                    ? 'linear-gradient(135deg, #4b3e36, #2c221d)'
                     : isBox && isGoal
                       ? '#a8e0b0'
                       : isGoal
-                        ? '#fce69c'
-                        : '#d9c09c',
-                  border: `2px solid ${isGoal ? '#d49a1c' : '#8a6b48'}`,
+                        ? '#f7e197'
+                        : '#d8c2a0',
+                  border: `2px solid ${isGoal ? '#c99018' : '#806242'}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '1.65rem',
+                  overflow: 'hidden',
                 }}
               >
-                {isWall ? '🧱' : isPlayer ? (isLion ? '🦁' : '🐻') : isBox ? '📦' : isGoal ? '⭐' : ''}
+                {isWall ? (
+                  <div style={{ width: '70%', height: '70%', borderRadius: 4, border: '2px solid #6b584b', background: '#3a2f29' }} />
+                ) : isPlayer ? (
+                  <img
+                    src={assetUrl(`assets/anime/${isLion ? 'gedroogde_cookie' : 'cookie'}.png`)}
+                    alt="speler"
+                    style={{ width: 52, height: 52, objectFit: 'contain' }}
+                  />
+                ) : isBox ? (
+                  <WoodenCrateSvg size={48} onGoal={isGoal} />
+                ) : isGoal ? (
+                  <svg viewBox="0 0 32 32" width="28" height="28">
+                    <polygon points="16,3 20,12 29,12 22,18 24,27 16,22 8,27 10,18 3,12 12,12" fill="#e6a828" stroke="#6b4408" strokeWidth="2" />
+                  </svg>
+                ) : null}
               </div>
             );
           })

@@ -80,15 +80,27 @@ export class PluchestadScene extends Phaser.Scene {
     // Authentic Professor Layton Brass Magnifying Glass cursor
     this.createLoupe();
 
-    // Pointer tracking for parallax & magnifying glass
+    // Pointer tracking for parallax & always-visible magnifying glass
+    let loupeInitialized = false;
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       this.pointerTargetX = Phaser.Math.Clamp(p.x, 0, WORLD_W);
       this.pointerTargetY = Phaser.Math.Clamp(p.y, 0, WORLD_H);
+      if (!loupeInitialized) {
+        loupeInitialized = true;
+        this.loupeContainer.setPosition(this.pointerTargetX, this.pointerTargetY);
+      }
+      this.loupeContainer.setVisible(true);
     });
-    this.input.on('pointerout', () => {
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.pointerTargetX = Phaser.Math.Clamp(p.x, 0, WORLD_W);
+      this.pointerTargetY = Phaser.Math.Clamp(p.y, 0, WORLD_H);
+      this.loupeContainer.setPosition(this.pointerTargetX, this.pointerTargetY);
+      this.loupeContainer.setVisible(true);
+    });
+    this.input.on('gameout', () => {
       this.loupeContainer.setVisible(false);
     });
-    this.input.on('pointerover', () => {
+    this.input.on('gameover', () => {
       this.loupeContainer.setVisible(true);
     });
 
@@ -194,36 +206,54 @@ export class PluchestadScene extends Phaser.Scene {
         this.loupeLabelText,
       ])
       .setDepth(40)
-      .setVisible(false);
+      .setVisible(true);
   }
 
   private drawLoupe(active: boolean) {
     this.loupeRing.clear();
-    // Wooden handle
-    this.loupeRing.lineStyle(9, 0x261913, 0.85);
-    this.loupeRing.lineBetween(15, 15, 32, 32);
-    this.loupeRing.lineStyle(5, 0x8a5228, 1);
+    const r = active ? 25 : 21;
+
+    // Soft drop shadow for clear visibility on both dark and light artwork
+    this.loupeRing.fillStyle(0x140b06, 0.34);
+    this.loupeRing.fillCircle(3, 5, r + 3);
+    this.loupeRing.lineStyle(11, 0x140b06, 0.28);
+    this.loupeRing.lineBetween(17, 19, 34, 36);
+
+    // Carved mahogany handle + brass ferrule
+    this.loupeRing.lineStyle(10, 0x261913, 0.95);
+    this.loupeRing.lineBetween(14, 14, 32, 32);
+    this.loupeRing.lineStyle(6, 0x8f5226, 1);
     this.loupeRing.lineBetween(16, 16, 30, 30);
+    this.loupeRing.lineStyle(6, 0xe0aa3e, 1);
+    this.loupeRing.lineBetween(14, 14, 18, 18);
 
-    // Glass lens tint
-    this.loupeRing.fillStyle(active ? 0xffb833 : 0xdff5f3, active ? 0.36 : 0.16);
-    this.loupeRing.fillCircle(0, 0, active ? 25 : 21);
+    // Subtle glass lens tint
+    this.loupeRing.fillStyle(active ? 0xffbe3b : 0xdff6f5, active ? 0.38 : 0.2);
+    this.loupeRing.fillCircle(0, 0, r);
 
-    // Glowing brass rim
+    // Active orange-gold aura
     if (active) {
-      this.loupeRing.lineStyle(9, 0xffa624, 0.45);
-      this.loupeRing.strokeCircle(0, 0, 27);
+      this.loupeRing.lineStyle(10, 0xffa624, 0.45);
+      this.loupeRing.strokeCircle(0, 0, r + 4);
     }
-    this.loupeRing.lineStyle(5, 0x261913, 0.9);
-    this.loupeRing.strokeCircle(0, 0, active ? 25 : 21);
-    this.loupeRing.lineStyle(3, active ? 0xffe26b : 0xd4a13b, 1);
-    this.loupeRing.strokeCircle(0, 0, active ? 25 : 21);
 
-    // Lens highlight arc
-    this.loupeRing.lineStyle(2.5, 0xffffff, 0.78);
+    // Crisp outer ink + gleaming brass rim
+    this.loupeRing.lineStyle(6.5, 0x261913, 0.95);
+    this.loupeRing.strokeCircle(0, 0, r);
+    this.loupeRing.lineStyle(3.2, active ? 0xffe46e : 0xe8b954, 1);
+    this.loupeRing.strokeCircle(0, 0, r);
+
+    // Glass specular highlight arc
+    this.loupeRing.lineStyle(2.5, 0xffffff, 0.85);
     this.loupeRing.beginPath();
-    this.loupeRing.arc(0, 0, active ? 17 : 14, -2.5, -1.35);
+    this.loupeRing.arc(0, 0, r - 7, -2.5, -1.35);
     this.loupeRing.strokePath();
+
+    // Precision center dot so the player always sees the exact click point
+    this.loupeRing.fillStyle(0x261913, 0.85);
+    this.loupeRing.fillCircle(0, 0, 3.2);
+    this.loupeRing.fillStyle(active ? 0xffe46e : 0xffffff, 1);
+    this.loupeRing.fillCircle(0, 0, 1.8);
   }
 
   private applyState(payload: PhaserSyncPayload) {

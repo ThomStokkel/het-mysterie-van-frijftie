@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { PuzzleComponentProps } from '../components/PuzzleShell';
 import { useGame } from '../state/GameContext';
 import { P01_SOLUTION } from './puzzleLogic';
+import { StoneEmblemSvg } from './PuzzleVisuals';
 import { soundEngine } from '../audio/soundEngine';
 
 const STONES = [
-  { id: 'ster', label: 'Ster', icon: '⭐', dots: 3 },
-  { id: 'poot', label: 'Pootafdruk', icon: '🐾', dots: 1 },
-  { id: 'maan', label: 'Maan', icon: '🌙', dots: 4 },
-  { id: 'koekje', label: 'Koekje', icon: '🍪', dots: 2 },
+  { id: 'ster', label: 'Ster', dots: 3 },
+  { id: 'poot', label: 'Pootafdruk', dots: 1 },
+  { id: 'maan', label: 'Maan', dots: 4 },
+  { id: 'koekje', label: 'Koekje', dots: 2 },
 ] as const;
 
 export function P01FonteinVolgorde({ onSolve, onMistake, resetToken }: PuzzleComponentProps) {
@@ -34,7 +35,7 @@ export function P01FonteinVolgorde({ onSolve, onMistake, resetToken }: PuzzleCom
       soundEngine.playWrong();
       setFeedback({
         kind: 'warn',
-        text: '🦁 Gedroogde Cookie ruikt de stipjes niet goed! Draai om naar Cookie (de beer).',
+        text: 'Gedroogde Cookie ruikt de stipjes niet goed! Draai om naar Cookie (de beer).',
       });
       return;
     }
@@ -64,7 +65,7 @@ export function P01FonteinVolgorde({ onSolve, onMistake, resetToken }: PuzzleCom
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, width: '100%' }}>
       <div className={`puzzle-feedback ${feedback.kind}`}>{feedback.text}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(130px, 170px))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(145px, 185px))', gap: 16 }}>
         {STONES.map((stone) => {
           const idx = picked.indexOf(stone.id);
           const done = idx !== -1;
@@ -74,44 +75,24 @@ export function P01FonteinVolgorde({ onSolve, onMistake, resetToken }: PuzzleCom
               type="button"
               data-testid={`p01-stone-${stone.id}`}
               onClick={() => handleStoneClick(stone.id)}
-              style={{
-                padding: '16px 12px',
-                borderRadius: 20,
-                border: `4px solid ${done ? '#2f7d4d' : isCookie ? '#d9a130' : '#8c7560'}`,
-                background: done
-                  ? 'linear-gradient(180deg, #dcf7df, #a8e0b0)'
-                  : 'linear-gradient(180deg, #ebe3d5, #cbc0ae)',
-                boxShadow:
-                  isCookie && !done ? '0 0 18px rgba(255, 224, 92, 0.55)' : '0 4px 10px rgba(0,0,0,0.15)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 6,
-                fontWeight: 800,
-              }}
+              className={`hip-stone-card ${done ? 'is-done' : ''} ${isCookie && !done ? 'is-glow' : ''}`}
             >
-              <span style={{ fontSize: '2.2rem' }}>{stone.icon}</span>
-              <span>{stone.label}</span>
-              <div style={{ display: 'flex', gap: 4, minHeight: 16, alignItems: 'center' }}>
+              <StoneEmblemSvg emblem={stone.id} size={56} />
+              <span className="font-display" style={{ fontSize: '1.05rem', color: '#2b1d14' }}>
+                {stone.label}
+              </span>
+              <div style={{ display: 'flex', gap: 5, minHeight: 16, alignItems: 'center' }}>
                 {isCookie ? (
                   Array.from({ length: stone.dots }).map((_, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        width: 11,
-                        height: 11,
-                        borderRadius: '50%',
-                        background: '#ffda47',
-                        border: '2px solid #996b08',
-                        display: 'inline-block',
-                      }}
-                    />
+                    <span key={i} className="scent-dot-pip" />
                   ))
                 ) : (
-                  <span style={{ fontSize: '0.72rem', color: '#6b5340' }}>? (Beer nodig)</span>
+                  <span style={{ fontSize: '0.74rem', color: '#6b5340', fontWeight: 700 }}>
+                    Cookie nodig
+                  </span>
                 )}
               </div>
-              {done && <span style={{ fontSize: '0.8rem', color: '#1d6431' }}>✓ #{idx + 1}</span>}
+              {done && <span className="stone-order-pill">#{idx + 1}</span>}
             </button>
           );
         })}

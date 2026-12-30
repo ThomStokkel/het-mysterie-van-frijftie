@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PuzzleComponentProps } from '../components/PuzzleShell';
 import { useGame } from '../state/GameContext';
+import { BrassLockPinSvg, WoodenCrateSvg } from './PuzzleVisuals';
 import { soundEngine } from '../audio/soundEngine';
 
 export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponentProps) {
@@ -32,7 +33,7 @@ export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponen
       onMistake();
       setFeedback({
         kind: 'warn',
-        text: '🐻 Dit blok is veel te zwaar voor Cookie! Draai om naar Gedroogde Cookie (de leeuw).',
+        text: 'Dit blok is veel te zwaar voor Cookie! Draai om naar Gedroogde Cookie (de leeuw).',
       });
       return;
     }
@@ -43,7 +44,7 @@ export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponen
     if (!next[0] && !next[1]) {
       setFeedback({
         kind: 'ok',
-        text: 'Boem! Alle blokken zijn weg! Draai nu om naar Cookie om de 3 kleine slotpinnetjes te kietelen.',
+        text: 'Boem! Alle blokken zijn weg! Draai nu om naar Cookie om de 3 koperen slotpinnetjes te kietelen.',
       });
     } else {
       setFeedback({ kind: 'info', text: 'Sterk gedaan! Nu het andere blok nog.' });
@@ -57,7 +58,7 @@ export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponen
       onMistake();
       setFeedback({
         kind: 'warn',
-        text: '🦁 Oeps, mijn leeuwenpoten zijn te groot voor dit priegel-slotje! Draai om naar Cookie.',
+        text: 'Oeps, mijn leeuwenpoten zijn te groot voor dit priegel-slotje! Draai om naar Cookie.',
       });
       return;
     }
@@ -76,23 +77,9 @@ export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponen
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, width: '100%' }}>
       <div className={`puzzle-feedback ${feedback.kind}`}>{feedback.text}</div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 14,
-          background: '#6d4528',
-          border: '5px solid #3c2312',
-          borderRadius: 20,
-          padding: 20,
-          width: '100%',
-          maxWidth: 460,
-          color: '#fff4d8',
-        }}
-      >
-        <div style={{ fontWeight: 800, fontSize: '0.92rem' }}>
-          {blocksCleared ? '🔓 Slot bereikbaar! (Cookie nodig)' : '🧱 Zware blokken voor de kist (Leeuw nodig)'}
+      <div className="hip-wood-chest">
+        <div style={{ fontWeight: 800, fontSize: '0.94rem', fontFamily: 'Fraunces, Georgia, serif', color: '#f5dc99' }}>
+          {blocksCleared ? 'Slot bereikbaar — Cookie nodig!' : 'Zware blokken voor de kist — Leeuw nodig!'}
         </div>
 
         {!blocksCleared ? (
@@ -105,19 +92,19 @@ export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponen
                   data-testid={`p02-block-${i}`}
                   onClick={() => handlePushBlock(i)}
                   className={isLion ? 'btn-lion' : 'btn-secondary'}
-                  style={{ width: 132, height: 96, flexDirection: 'column', fontSize: '0.95rem' }}
+                  style={{ width: 138, height: 108, flexDirection: 'column', fontSize: '0.92rem' }}
                 >
-                  <span style={{ fontSize: '2rem' }}>🧱</span>
+                  <WoodenCrateSvg size={50} />
                   <span>Duw weg!</span>
                 </button>
               ) : (
                 <div
                   key={i}
                   style={{
-                    width: 132,
-                    height: 96,
-                    borderRadius: 16,
-                    border: '3px dashed rgba(255,255,255,0.4)',
+                    width: 138,
+                    height: 108,
+                    borderRadius: 14,
+                    border: '2px dashed rgba(245,220,153,0.45)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -139,9 +126,9 @@ export function P02Winkelkist({ onSolve, onMistake, resetToken }: PuzzleComponen
                 data-testid={`p02-pin-${i}`}
                 onClick={() => handleTicklePin(i)}
                 className={pins[i] ? 'btn-teal' : isCookie ? 'btn-primary' : 'btn-secondary'}
-                style={{ width: 96, height: 84, flexDirection: 'column', fontSize: '0.88rem' }}
+                style={{ width: 104, height: 96, flexDirection: 'column', fontSize: '0.86rem' }}
               >
-                <span style={{ fontSize: '1.6rem' }}>{pins[i] ? '✅' : '🔑'}</span>
+                <BrassLockPinSvg open={pins[i]} />
                 <span>{pins[i] ? 'Open' : `Pin ${i + 1}`}</span>
               </button>
             ))}
